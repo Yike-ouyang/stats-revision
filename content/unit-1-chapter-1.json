@@ -1,128 +1,311 @@
 {
-  "chapterTitle": "Sample Chapter",
-  "chapterDescription": "Demonstrates all 5 question types",
+  "chapterTitle": "Part A: Consolidating Concepts",
+  "chapterDescription": "Core concepts from Problem Set 1 plus essential R commands for data analysis.",
   "problems": [
     {
-      "id": "mc-001",
+      "id": "a1",
       "type": "multiple-choice",
-      "tags": ["geography", "capitals"],
-      "question": "What is the capital of France?",
-      "options": ["London", "Paris", "Berlin", "Madrid"],
+      "tags": ["statistics", "spread"],
+      "question": "What does the standard deviation measure?",
+      "options": [
+        "The spread of the middle 50% of the distribution.",
+        "The amount of variability in the sample mean.",
+        "The amount of variability in the population.",
+        "None of the above."
+      ],
+      "correct": 2,
+      "explanation": "The standard deviation measures the typical amount of variability of observations around the mean in the population or sample.",
+      "detailedExplanation": "<p>Each summary of spread answers a different question:</p><p><strong>Standard deviation</strong> describes how far observations typically lie from their mean. <strong>Interquartile range</strong> covers the middle 50% of observations. The <strong>standard error</strong> describes the variability of the sample mean across repeated samples.</p>"
+    },
+    {
+      "id": "a2",
+      "type": "multiple-choice",
+      "tags": ["statistics", "normal-distribution"],
+      "question": "Which of the following is true of the standard normal distribution?",
+      "options": [
+        "It has a mean of 0 and a standard deviation of 1.",
+        "It has an area equal to 0.5.",
+        "It has a mean of 1 and a standard deviation of 0.",
+        "It cannot be used to approximate any normally distributed variable."
+      ],
+      "correct": 0,
+      "explanation": "The standard normal distribution is the normal distribution standardised to have a mean of 0 and a standard deviation of 1.",
+      "detailedExplanation": "<p>Any normal variable can be converted to the standard normal distribution using a Z-score: <strong>Z = (X - mean) / standard deviation</strong>. The total area under the standard normal curve is 1, and a Z-score of 0 corresponds to the mean.</p>"
+    },
+    {
+      "id": "a3",
+      "type": "multiple-choice",
+      "tags": ["statistics", "normal-distribution"],
+      "question": "For a normally distributed dataset, we would expect approximately:",
+      "options": [
+        "70% of observations to lie within 1 standard deviation of the mean.",
+        "1 out of 20 observations to lie outside of two standard deviations of the mean.",
+        "A bell shaped distribution.",
+        "All of the above."
+      ],
+      "correct": 3,
+      "explanation": "All three statements are approximately true: about 68% lie within 1 SD, about 5% (1 in 20) lie beyond 2 SD, and the shape is bell-shaped.",
+      "detailedExplanation": "<p>Under the empirical rule for a normal distribution:</p><ul><li>About <strong>68%</strong> of observations lie within 1 standard deviation of the mean (approximately 70%).</li><li>About <strong>95%</strong> lie within 2 standard deviations, so about <strong>5%</strong>, or 1 in 20, lie outside.</li><li>The probability density is <strong>bell-shaped</strong> and symmetric around the mean.</li></ul>"
+    },
+    {
+      "id": "a4",
+      "type": "multiple-choice",
+      "tags": ["statistics", "normal-distribution", "z-score"],
+      "question": "Given that X is a normally distributed variable with a mean of 5 and a standard deviation of 1.2, what is the probability that X is less than 6?",
+      "options": ["0.80", "0.65", "0.90", "0.77"],
+      "correct": 0,
+      "explanation": "Standardising gives z = (6 - 5) / 1.2 = 0.83, and the standard normal CDF at 0.83 is about 0.80.",
+      "detailedExplanation": "<p>Step 1: compute the Z-score.</p><p><strong>z = (6 - 5) / 1.2 = 0.8333</strong></p><p>Step 2: look up the cumulative probability.</p><p><strong>P(Z &lt; 0.83) &asymp; 0.7977</strong>, which is approximately <strong>0.80</strong>.</p>"
+    },
+    {
+      "id": "a5",
+      "type": "multiple-choice",
+      "tags": ["statistics", "normal-distribution", "z-score"],
+      "question": "What percentage of females are taller than 170cm in a population with a mean of 165cm and standard deviation of 5.5cm?",
+      "options": ["18%", "12%", "24%", "None of the above."],
+      "correct": 0,
+      "explanation": "Standardising gives z = (170 - 165) / 5.5 = 0.91. The upper tail probability is about 0.18, or 18%.",
+      "detailedExplanation": "<p>Step 1: compute the Z-score.</p><p><strong>z = (170 - 165) / 5.5 = 0.9091</strong></p><p>Step 2: the probability of being taller than 170cm is the upper tail.</p><p><strong>P(Z &gt; 0.91) = 1 - P(Z &lt; 0.91) = 1 - 0.8183 &asymp; 0.1817</strong>, about <strong>18%</strong>.</p>"
+    },
+    {
+      "id": "a6",
+      "type": "multiple-choice",
+      "tags": ["statistics", "normal-distribution", "quantiles"],
+      "question": "What is the Z-score of the 95th quantile of the standard normal distribution?",
+      "options": ["1.64", "1.96", "1.28", "0.83"],
+      "correct": 0,
+      "explanation": "The 95th percentile of the standard normal distribution corresponds to a Z-score of approximately 1.64.",
+      "detailedExplanation": "<p>Do not confuse the quantiles:</p><ul><li>The <strong>95th quantile</strong> is <strong>1.64</strong> (5% of values lie above it).</li><li>The <strong>97.5th quantile</strong> is <strong>1.96</strong> (2.5% lie above it), which is why 1.96 is used for a 95% two-sided interval.</li><li>The <strong>90th quantile</strong> is <strong>1.28</strong>.</li></ul>"
+    },
+    {
+      "id": "a7",
+      "type": "multiple-choice",
+      "tags": ["statistics", "central-limit-theorem"],
+      "question": "Which of the following is not true of the central limit theorem?",
+      "options": [
+        "Provided the sample size is sufficiently large, the distribution of a sample mean is approximately normal.",
+        "The underlying distribution of the population must be normal.",
+        "The sample means will be normally distributed around the population mean.",
+        "The more you run a random experiment, the more its results will follow a normal distribution."
+      ],
       "correct": 1,
-      "explanation": "Paris has been the capital of France since the 10th century.",
-      "detailedExplanation": "<p>Paris became the capital when <strong>Hugh Capet</strong>, the first King of the Franks of the House of Capet, made it his seat of power in 987 AD. The city's position on the Seine River made it a natural hub for trade and governance.</p><p>Today, Paris is home to over 2 million people in the city proper and over 12 million in the metropolitan area, making it the most populous urban area in the European Union.</p>",
-      "references": [
-        {
-          "title": "Paris - Wikipedia",
-          "url": "https://en.wikipedia.org/wiki/Paris"
-        },
-        {
-          "title": "History of Paris (Britannica)",
-          "url": "https://www.britannica.com/place/Paris/History"
-        }
-      ]
+      "explanation": "The central limit theorem does not require the population to be normally distributed; a sufficiently large sample size is what makes the sample mean approximately normal.",
+      "detailedExplanation": "<p>The central limit theorem states that for a sufficiently large sample size, the sampling distribution of the mean approaches a normal distribution centered on the population mean, <strong>regardless of the shape of the underlying population distribution</strong>.</p><p>Requiring the population itself to be normal is therefore the false statement. In practice, the more skewed the population, the larger the sample size needed.</p>"
     },
     {
-      "id": "mc-002",
+      "id": "a8",
       "type": "multiple-choice",
-      "tags": ["astronomy", "solar-system"],
-      "question": "Which planet is closest to the Sun?",
-      "options": ["Venus", "Earth", "Mercury", "Mars"],
+      "tags": ["statistics", "normal-distribution"],
+      "question": "The normal distribution is also called:",
+      "options": [
+        "Poisson distribution",
+        "Bernoulli's distribution",
+        "Gaussian distribution",
+        "Student's t"
+      ],
       "correct": 2,
-      "explanation": "Mercury orbits at an average distance of about 58 million km from the Sun.",
-      "detailedExplanation": "<p>Mercury is the smallest planet in the Solar System and the closest to the Sun, orbiting at an average distance of 57.9 million km. Despite being closest, it is <strong>not</strong> the hottest — Venus holds that title due to its thick greenhouse atmosphere.</p><p>A year on Mercury (one orbit) takes just 88 Earth days, but a single day-night cycle takes 176 Earth days because of its slow rotation.</p>",
-      "references": [
-        {
-          "title": "Mercury (planet) - Wikipedia",
-          "url": "https://en.wikipedia.org/wiki/Mercury_(planet)"
-        }
-      ]
+      "explanation": "The normal distribution is also known as the Gaussian distribution, after Carl Friedrich Gauss.",
+      "detailedExplanation": "<p>The <strong>Poisson</strong> distribution models counts, the <strong>Bernoulli</strong> distribution models a single binary outcome, and <strong>Student's t</strong> distribution is a heavier-tailed alternative to the normal distribution used with small samples or estimated variance.</p>"
     },
     {
-      "id": "mc-003",
+      "id": "a9",
       "type": "multiple-choice",
-      "tags": ["chemistry"],
-      "question": "What is the chemical symbol for gold?",
-      "options": ["Go", "Gd", "Au", "Ag"],
+      "tags": ["statistics", "t-distribution"],
+      "question": "The shape of the t distribution:",
+      "options": [
+        "Is the same as the normal distribution.",
+        "Is skewed.",
+        "Depends on the number of degrees of freedom.",
+        "None of the above."
+      ],
       "correct": 2,
-      "explanation": "Au comes from the Latin word 'aurum' meaning gold."
+      "explanation": "The t distribution is symmetric but its tail weight depends on the degrees of freedom, approaching the normal distribution as degrees of freedom increase.",
+      "detailedExplanation": "<p>The t distribution has heavier tails than the normal distribution when the sample is small (few degrees of freedom). As the degrees of freedom increase, the t distribution becomes closer to the standard normal distribution.</p>"
     },
     {
-      "id": "num-001",
-      "type": "numeric-input",
-      "tags": ["astronomy", "calendar"],
-      "question": "How many days are in a non-leap year?",
-      "answer": 365,
-      "unit": "days",
-      "tolerance": "exact",
-      "explanation": "A non-leap year has exactly 365 days. Leap years have 366."
+      "id": "a10",
+      "type": "multiple-choice",
+      "tags": ["statistics", "confidence-interval"],
+      "question": "A 95% confidence interval for the mean of a population is such that:",
+      "options": [
+        "The population mean will fall within the confidence interval 95% of the time.",
+        "If we sample the same population 100 times, 95 of the confidence intervals calculated from these random samples will contain the population mean.",
+        "It contains 95% of the values in the population.",
+        "There is a 95% probability that it contains the population mean."
+      ],
+      "correct": 1,
+      "explanation": "In the frequentist interpretation, 95% refers to the long-run proportion of random samples whose intervals contain the fixed population mean.",
+      "detailedExplanation": "<p>The population mean is a fixed value, not a random one, so for any single interval it either contains the mean or it does not. The 95% confidence level describes the procedure: across repeated random samples, about <strong>95% of the calculated intervals</strong> would contain the population mean.</p><p>The interval does not contain 95% of the population values, and it is not a 95% probability statement about one interval.</p>"
     },
     {
-      "id": "num-002",
-      "type": "numeric-input",
-      "tags": ["sports", "measurement"],
-      "question": "Roughly how many kilometers is a marathon?",
-      "answer": 42,
-      "unit": "km",
-      "tolerance": 0.1,
-      "explanation": "A marathon is 42.195 km (26.2 miles)."
+      "id": "r-001",
+      "type": "multiple-choice",
+      "tags": ["r", "code", "regression"],
+      "question": "Which R command fits a simple linear regression of height on age using the perulung_ems dataset?",
+      "options": [
+        "t.test(height ~ age, data = perulung_ems)",
+        "lm(height ~ age, data = perulung_ems)",
+        "cor(height, age)",
+        "table(height, age)"
+      ],
+      "correct": 1,
+      "explanation": "lm() fits a linear model. The formula y ~ x means 'model y as a function of x', and data = names the data frame.",
+      "detailedExplanation": "<p><strong>lm()</strong> is the base R function for linear regression. Here, <code>height ~ age</code> models height as the outcome and age as the predictor.</p><pre><code>model &lt;- lm(height ~ age, data = perulung_ems)\nsummary(model)</code></pre><p><strong>t.test()</strong> compares means, <strong>cor()</strong> computes a correlation, and <strong>table()</strong> builds a contingency table.</p>"
     },
     {
-      "id": "ord-001",
-      "type": "ordering",
-      "tags": ["astronomy", "solar-system"],
-      "question": "Order these planets from closest to farthest from the Sun:",
-      "items": ["Earth", "Mars", "Mercury", "Venus"],
-      "correctOrder": [2, 3, 0, 1],
-      "explanation": "The order is: Mercury (58M km), Venus (108M km), Earth (150M km), Mars (228M km)."
+      "id": "r-002",
+      "type": "multiple-choice",
+      "tags": ["r", "code", "subsetting"],
+      "question": "What does NHANES[NHANES$Age >= 20, ] do?",
+      "options": [
+        "Selects only the Age column for respondents aged 20 or older.",
+        "Returns all rows and columns unchanged.",
+        "Keeps only rows where Age is 20 or older, with all columns.",
+        "Removes respondents aged 20 or older."
+      ],
+      "correct": 2,
+      "explanation": "In data[rows, columns], the expression before the comma filters rows. The empty index after the comma means 'keep all columns'.",
+      "detailedExplanation": "<p>This command subsets rows using a logical condition. <code>NHANES$Age &gt;= 20</code> returns TRUE for eligible rows, and the trailing comma with nothing after it selects all columns.</p><pre><code>nhanes20pl &lt;- NHANES[NHANES$Age &gt;= 20, ]</code></pre>"
     },
     {
-      "id": "ord-002",
-      "type": "ordering",
-      "tags": ["geography"],
-      "question": "Order these oceans from smallest to largest by area:",
-      "items": ["Atlantic", "Arctic", "Indian", "Pacific"],
-      "correctOrder": [1, 2, 0, 3],
-      "explanation": "Arctic (14M km²), Indian (70M km²), Atlantic (85M km²), Pacific (165M km²)."
+      "id": "r-003",
+      "type": "multiple-choice",
+      "tags": ["r", "code", "confidence-interval"],
+      "question": "Which command produces a 95% confidence interval for the mean of a numeric vector height?",
+      "options": [
+        "mean(height)",
+        "sd(height)",
+        "t.test(height)$conf.int",
+        "cor.test(height)"
+      ],
+      "correct": 2,
+      "explanation": "t.test() calculates a 95% confidence interval by default, and $conf.int extracts it from the test result.",
+      "detailedExplanation": "<p><strong>t.test(height)</strong> runs a one-sample t-test and returns a confidence interval at the 95% level by default. The <code>$conf.int</code> component extracts just that interval.</p><pre><code>t.test(height)$conf.int</code></pre><p>Use <code>conf.level = 0.99</code> inside t.test() to request a different confidence level.</p>"
     },
     {
-      "id": "ms-001",
-      "type": "multi-select",
-      "tags": ["physics", "optics"],
-      "question": "Which of the following are primary colors of light?",
-      "options": ["Red", "Yellow", "Green", "Blue"],
-      "correctIndices": [0, 2, 3],
-      "explanation": "The primary colors of light (additive) are red, green, and blue (RGB).",
-      "detailedExplanation": "<p>There are two different primary color systems:</p><p><strong>Additive (light):</strong> Red, Green, Blue (RGB). Used in screens and displays. Combining all three produces white light.</p><p><strong>Subtractive (pigment):</strong> Cyan, Magenta, Yellow (CMY). Used in printing. Combining all three produces black (in theory).</p><p>Yellow is a <em>secondary</em> color of light, produced by mixing red and green.</p>"
+      "id": "r-004",
+      "type": "multiple-choice",
+      "tags": ["r", "code", "normal-distribution"],
+      "question": "What does pnorm(170, mean = 165, sd = 5.5) return?",
+      "options": [
+        "The probability that a value is less than or equal to 170.",
+        "The height at the 170th percentile.",
+        "The probability that a value is exactly 170.",
+        "A random draw from a normal distribution with mean 165 and SD 5.5."
+      ],
+      "correct": 0,
+      "explanation": "pnorm() is the cumulative distribution function: it returns the probability that a normally distributed value falls at or below the given value.",
+      "detailedExplanation": "<p>For a continuous distribution the probability of an exact value is 0, so pnorm() always returns a cumulative probability.</p><pre><code>pnorm(170, mean = 165, sd = 5.5)\n# about 0.818</code></pre><p>This means about 81.8% of the distribution lies below 170.</p>"
     },
     {
-      "id": "ms-002",
-      "type": "multi-select",
-      "tags": ["chemistry"],
-      "question": "Which of these are noble gases?",
-      "options": ["Helium", "Nitrogen", "Neon", "Oxygen"],
-      "correctIndices": [0, 2],
-      "explanation": "Helium and Neon are noble gases (Group 18). Nitrogen and Oxygen are not."
+      "id": "r-005",
+      "type": "multiple-choice",
+      "tags": ["r", "code", "normal-distribution", "quantiles"],
+      "question": "Which command returns the value below which 90% of a normally distributed variable falls?",
+      "options": [
+        "pnorm(0.90, mean = m, sd = s)",
+        "qnorm(0.90, mean = m, sd = s)",
+        "rnorm(0.90, mean = m, sd = s)",
+        "dnorm(0.90, mean = m, sd = s)"
+      ],
+      "correct": 1,
+      "explanation": "qnorm() is the quantile function, the inverse of pnorm(): it converts a cumulative probability into the corresponding value.",
+      "detailedExplanation": "<p>The four normal functions do different jobs:</p><ul><li><strong>pnorm()</strong> probability below a value.</li><li><strong>qnorm()</strong> value below which a probability falls.</li><li><strong>rnorm()</strong> random draws.</li><li><strong>dnorm()</strong> density at a value.</li></ul><p>So the 90th percentile is <code>qnorm(0.90, mean = m, sd = s)</code>.</p>"
     },
     {
-      "id": "ts-001",
-      "type": "two-stage",
-      "tags": ["physics", "measurement"],
-      "question": "Temperature conversions",
-      "stages": [
-        {
-          "question": "Water boils at 100 degrees in which temperature scale?",
-          "options": ["Fahrenheit", "Celsius", "Kelvin"],
-          "correct": 1,
-          "explanation": "Water boils at 100°C at standard atmospheric pressure."
-        },
-        {
-          "question": "What is this same temperature in Kelvin?",
-          "options": ["273", "373", "473"],
-          "correct": 1,
-          "explanation": "To convert Celsius to Kelvin, add 273.15. So 100°C = 373.15K."
-        }
-      ]
+      "id": "r-006",
+      "type": "multiple-choice",
+      "tags": ["r", "code", "missing-data"],
+      "question": "What does na.rm = TRUE do in mean(x, na.rm = TRUE)?",
+      "options": [
+        "Removes missing values before computing the mean.",
+        "Permanently deletes rows with missing values from the data frame.",
+        "Replaces missing values with zero.",
+        "Returns TRUE if any value is missing."
+      ],
+      "correct": 0,
+      "explanation": "na.rm = TRUE tells the function to ignore missing values for that calculation; it does not alter the stored data.",
+      "detailedExplanation": "<p>By default many R summary functions return NA when the input contains missing values. Setting <strong>na.rm = TRUE</strong> removes them only for the duration of that calculation.</p><pre><code>mean(x, na.rm = TRUE)</code></pre><p>The original vector <code>x</code> is not modified.</p>"
+    },
+    {
+      "id": "r-007",
+      "type": "multiple-choice",
+      "tags": ["r", "code", "hypothesis-test"],
+      "question": "Which command tests whether the mean of height differs from 124 cm?",
+      "options": [
+        "t.test(height, mu = 124)",
+        "t.test(height, 124)",
+        "t.test(height ~ 124)",
+        "lm(height ~ 124)"
+      ],
+      "correct": 0,
+      "explanation": "mu = sets the null hypothesis mean for a one-sample t-test. A second positional argument to t.test() is interpreted as a second sample, not as the null mean.",
+      "detailedExplanation": "<p>For a one-sample test, pass the null value using the named argument <strong>mu</strong>:</p><pre><code>t.test(height, mu = 124)</code></pre><p>Writing <code>t.test(height, 124)</code> would be interpreted as a two-sample test comparing <code>height</code> with the single value 124, which is not the intended test.</p>"
+    },
+    {
+      "id": "r-008",
+      "type": "multiple-choice",
+      "tags": ["r", "code", "packages"],
+      "question": "Which statement correctly describes install.packages() and library()?",
+      "options": [
+        "install.packages() installs a package; library() loads an installed package.",
+        "install.packages() loads a package; library() installs it.",
+        "Both functions install a package.",
+        "Both functions load a package that is already installed."
+      ],
+      "correct": 0,
+      "explanation": "install.packages() downloads and installs a package once, while library() attaches an already-installed package for use in the current session.",
+      "detailedExplanation": "<pre><code>install.packages(\"NHANES\")  # download and install once\nlibrary(NHANES)             # attach for this session</code></pre><p>You normally run <code>install.packages()</code> only once, but <code>library()</code> at the start of every R session.</p>"
+    },
+    {
+      "id": "r-009",
+      "type": "multiple-choice",
+      "tags": ["r", "code", "datasets"],
+      "question": "After loading the NHANES package, which command loads the NHANES dataset into the workspace?",
+      "options": [
+        "library(NHANES)",
+        "data(NHANES)",
+        "?NHANES",
+        "read.csv(\"NHANES\")"
+      ],
+      "correct": 1,
+      "explanation": "data() loads a dataset that ships with an installed package. library() attaches the package, and ?NHANES opens its help page.",
+      "detailedExplanation": "<pre><code>library(NHANES)  # attach the package\ndata(NHANES)     # load the dataset into the workspace</code></pre><p><strong>?NHANES</strong> opens documentation, and <strong>read.csv()</strong> is used for external CSV files, not for datasets bundled with a package.</p>"
+    },
+    {
+      "id": "r-010",
+      "type": "multiple-choice",
+      "tags": ["r", "code", "missing-data"],
+      "question": "Which command counts the number of missing values in a vector x?",
+      "options": ["sum(is.na(x))", "is.na(x)", "na.omit(x)", "length(x)"],
+      "correct": 0,
+      "explanation": "is.na(x) returns a logical vector that is TRUE for missing values, and sum() counts the TRUE entries.",
+      "detailedExplanation": "<pre><code>is.na(x)        # TRUE/FALSE for each element\nsum(is.na(x))   # number of missing values</code></pre><p><strong>na.omit(x)</strong> removes missing values, and <strong>length(x)</strong> returns the total number of elements, missing or not.</p>"
+    },
+    {
+      "id": "r-011",
+      "type": "multiple-choice",
+      "tags": ["r", "code", "data-structure"],
+      "question": "Which command displays the structure of a data frame, including the type of each variable?",
+      "options": ["summary(df)", "str(df)", "head(df)", "names(df)"],
+      "correct": 1,
+      "explanation": "str() compactly shows the structure of an object, including variable names, types, and sample values.",
+      "detailedExplanation": "<ul><li><strong>str(df)</strong> shows structure and variable types.</li><li><strong>summary(df)</strong> shows summary statistics for each variable.</li><li><strong>head(df)</strong> shows the first rows.</li><li><strong>names(df)</strong> shows only column names.</li></ul>"
+    },
+    {
+      "id": "r-012",
+      "type": "multiple-choice",
+      "tags": ["r", "code", "hypothesis-test"],
+      "question": "Which command compares mean height between the two sexes in perulung_ems?",
+      "options": [
+        "t.test(height ~ sex, data = perulung_ems)",
+        "t.test(height, sex)",
+        "lm(sex ~ height, data = perulung_ems)",
+        "table(height, sex)"
+      ],
+      "correct": 0,
+      "explanation": "The formula interface height ~ sex tells t.test() to compare the numeric outcome height across the two groups defined by sex.",
+      "detailedExplanation": "<pre><code>t.test(height ~ sex, data = perulung_ems)</code></pre><p>The formula <strong>numeric outcome ~ grouping variable</strong> is the standard way to run a two-sample t-test. Writing <code>t.test(height, sex)</code> would treat <code>sex</code> as a second numeric sample, which is incorrect.</p>"
     }
   ]
 }

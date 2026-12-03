@@ -3,9 +3,9 @@
 // See README.md for the full content format.
 
 export const CONFIG = {
-  title: "OpenQuizzer",
+  title: "ISTDA 2026 — Problem Set 1",
   description:
-    "A fast, mobile-friendly quiz app. Edit config.js and add content JSON files to make it yours.",
+    "Sampling, summarizing data, the normal and t distributions, hypothesis testing, and essential R commands.",
   // maxProblems: 10, // Optional: Limit "Practice All" sessions to this many problems
   // timeLimit: 60, // Optional: Default seconds per question (0 or omit = disabled)
   // timeLimitOptions: [45, 60, 90], // Optional: Let learners choose a timer (Off is included)
@@ -20,8 +20,10 @@ export const CONFIG = {
   units: [
     {
       id: 1,
-      title: "Sample Unit",
-      chapters: [{ num: 1, title: "Sample Chapter", ready: true }],
+      title: "Sampling, Summarizing Data & Inference",
+      chapters: [
+        { num: 1, title: "Part A: Consolidating Concepts", ready: true },
+      ],
     },
   ],
 };

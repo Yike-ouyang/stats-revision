@@ -1,5 +1,11 @@
 # Changelog
 
+## ISTDA Problem Set 1 Content
+
+- Replaced the sample chapter with **Part A: Consolidating Concepts** — 10 multiple-choice questions on standard deviation, the normal distribution, Z-scores, the central limit theorem, the t distribution, and confidence intervals.
+- Added 12 R code multiple-choice questions covering `lm()`, data subsetting, `t.test()`, `pnorm()`/`qnorm()`, `na.rm`, `install.packages()`/`library()`, `data()`, `is.na()`, `str()`, and formula syntax.
+- Updated `config.js` and the static `<title>`/`<meta description>` to match the new quiz.
+
 ## Configurable Timer
 
 - Added optional **`CONFIG.timeLimitOptions`** so instances can let learners choose an enabled timer duration or turn it off.
