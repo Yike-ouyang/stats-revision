@@ -1,0 +1,271 @@
+{
+  "chapterTitle": "Part A: Consolidating Concepts",
+  "chapterDescription": "Survival analysis concepts from Problem Set 7, with R commands for Kaplan-Meier estimates, log-rank tests, and Cox models.",
+  "problems": [
+    {
+      "id": "ps7-a1",
+      "type": "multiple-choice",
+      "tags": ["statistics", "survival", "censoring"],
+      "question": "Which observations are not censored?",
+      "options": [
+        "Those who experience the event during the follow-up period.",
+        "Those who are lost to follow-up.",
+        "Those who fail to provide event data.",
+        "Those who experience the event after the follow-up period."
+      ],
+      "correct": 0,
+      "explanation": "An observation is censored when the event is not observed during follow-up; experiencing the event during follow-up means it is not censored.",
+      "detailedExplanation": "<p>Right censoring occurs when follow-up ends before the event is observed, for example due to loss to follow-up or study closure.</p>"
+    },
+    {
+      "id": "ps7-a2",
+      "type": "multiple-choice",
+      "tags": ["statistics", "survival", "kaplan-meier"],
+      "question": "At time t, 120 individuals out of a risk set of 1805 experience the event. What is the survival probability at time t?",
+      "options": ["0.93", "0.30", "0.07", "0.87"],
+      "correct": 0,
+      "explanation": "The Kaplan-Meier factor at this time is 1 − 120/1805 = 0.9335, about 0.93.",
+      "detailedExplanation": "<p>1 − 120/1805 = 1 − 0.0665 = <strong>0.9335</strong>.</p>"
+    },
+    {
+      "id": "ps7-a3",
+      "type": "multiple-choice",
+      "tags": ["statistics", "survival", "kaplan-meier"],
+      "question": "What does a vertical change in a Kaplan-Meier plot indicate?",
+      "options": [
+        "No outcome event.",
+        "Loss to follow-up.",
+        "An outcome event has occurred.",
+        "The end of the study period."
+      ],
+      "correct": 2,
+      "explanation": "The Kaplan-Meier survival curve drops vertically only when one or more events occur.",
+      "detailedExplanation": "<p>Censoring and the end of follow-up do not create a vertical drop; they affect the risk set at later times.</p>"
+    },
+    {
+      "id": "ps7-a4",
+      "type": "multiple-choice",
+      "tags": ["statistics", "survival", "nelson-aalen"],
+      "question": "Nelson and Aalen derived an estimator for the:",
+      "options": [
+        "survival function.",
+        "hazard function.",
+        "distribution function.",
+        "cumulative hazard function."
+      ],
+      "correct": 3,
+      "explanation": "The Nelson-Aalen estimator estimates the cumulative hazard function.",
+      "detailedExplanation": "<p>The Kaplan-Meier estimator estimates the survival function; the Nelson-Aalen estimator accumulates event rates over time to estimate cumulative hazard.</p>"
+    },
+    {
+      "id": "ps7-a5",
+      "type": "multiple-choice",
+      "tags": ["statistics", "survival", "cox-regression"],
+      "question": "Which of the following is an assumption underlying Cox regression?",
+      "options": [
+        "The hazard rate is constant over time.",
+        "The outcome event is normally distributed.",
+        "The ratio of hazards in the groups being compared is constant over time.",
+        "There is no loss to follow-up."
+      ],
+      "correct": 2,
+      "explanation": "Cox regression assumes proportional hazards: the hazard ratio between groups is constant over time.",
+      "detailedExplanation": "<p>The baseline hazard is left unspecified and can vary with time. Censoring is allowed, and no distributional assumption is made about the event time.</p>"
+    },
+    {
+      "id": "ps7-a6",
+      "type": "multiple-choice",
+      "tags": ["statistics", "survival", "cox-regression"],
+      "question": "Which of the following is true of Cox regression?",
+      "options": [
+        "It is used to analyse survival data when individuals are followed for varying lengths of time.",
+        "It can only be used for univariable analysis.",
+        "It is a non-parametric model.",
+        "It uses the log-rank statistic to compare two survival curves."
+      ],
+      "correct": 0,
+      "explanation": "Cox regression handles censored survival data with varying follow-up and can include multiple covariates.",
+      "detailedExplanation": "<p>Cox regression is semi-parametric: covariate effects are parameterised as log hazard ratios, while the baseline hazard is left unspecified. The log-rank test is a separate non-parametric test.</p>"
+    },
+    {
+      "id": "ps7-a7",
+      "type": "multiple-choice",
+      "tags": ["statistics", "survival", "proportional-hazards"],
+      "question": "Which of the following can be used to test the proportional hazards assumption underlying Cox regression?",
+      "options": [
+        "Q-Q plot.",
+        "Log-rank statistic.",
+        "Schoenfeld residuals plot.",
+        "All of the above."
+      ],
+      "correct": 2,
+      "explanation": "Schoenfeld residuals, including scaled and smoothed versions, are used to assess proportional hazards.",
+      "detailedExplanation": "<p>The log-rank test compares survival curves but does not test proportional hazards. Q-Q plots assess distributional normality.</p>"
+    },
+    {
+      "id": "ps7-a8",
+      "type": "multiple-choice",
+      "tags": ["statistics", "survival", "proportional-hazards"],
+      "question": "An interaction is observed between a confounder and time. Which is not a recommended method of analysis?",
+      "options": [
+        "Include an interaction term between the confounder and time.",
+        "Split follow-up time into periods and interact with these periods.",
+        "Remove the confounding variable from the model.",
+        "Stratify the baseline hazard by the values of the confounder."
+      ],
+      "correct": 2,
+      "explanation": "A confounder must still be adjusted for; removing it would leave the analysis biased.",
+      "detailedExplanation": "<p>Time-varying effects, time splitting, and stratification are ways to handle non-proportional hazards while retaining adjustment. Dropping the confounder is not acceptable.</p>"
+    },
+    {
+      "id": "ps7-a9",
+      "type": "multiple-choice",
+      "tags": ["statistics", "survival", "parametric-models"],
+      "question": "When might it be preferable to use a parametric survival model over Cox regression?",
+      "options": [
+        "In order to incorporate covariates.",
+        "To estimate the baseline survival function.",
+        "If the data do not follow a parametric distribution.",
+        "To avoid the proportional hazards assumption."
+      ],
+      "correct": 1,
+      "explanation": "A parametric model specifies the baseline hazard and therefore provides a direct estimate of the baseline survival function.",
+      "detailedExplanation": "<p>Cox regression leaves the baseline hazard unspecified, so it does not directly estimate baseline survival. Covariates can be included in both types of model.</p>"
+    },
+    {
+      "id": "ps7-r1",
+      "type": "multiple-choice",
+      "tags": ["r", "code", "survival"],
+      "question": "Which command creates a survival object from follow-up time and event status?",
+      "options": [
+        "Surv(time, status)",
+        "survfit(time, status)",
+        "coxph(time, status)",
+        "survdiff(time, status)"
+      ],
+      "correct": 0,
+      "explanation": "Surv() combines time and status into the survival outcome used by survival modelling functions.",
+      "detailedExplanation": "<pre><code>Surv(time, status)</code></pre><p>status is typically 1 for an event and 0 for censoring.</p>"
+    },
+    {
+      "id": "ps7-r2",
+      "type": "multiple-choice",
+      "tags": ["r", "code", "kaplan-meier"],
+      "question": "Which command fits a Kaplan-Meier survival curve for the whole sample?",
+      "options": [
+        "survfit(Surv(time, status) ~ 1, data = df)",
+        "survfit(Surv(time, status) ~ group, data = df)",
+        "coxph(Surv(time, status) ~ 1, data = df)",
+        "survdiff(Surv(time, status) ~ 1, data = df)"
+      ],
+      "correct": 0,
+      "explanation": "The ~ 1 formula requests a single overall curve rather than one curve per group.",
+      "detailedExplanation": "<p>Use <code>~ group</code> for stratified Kaplan-Meier curves and <code>plot()</code> to display the fitted object.</p>"
+    },
+    {
+      "id": "ps7-r3",
+      "type": "multiple-choice",
+      "tags": ["r", "code", "log-rank"],
+      "question": "Which command conducts a log-rank test comparing survival between treatment groups?",
+      "options": [
+        "survdiff(Surv(time, status) ~ treatment, data = df)",
+        "survfit(Surv(time, status) ~ treatment, data = df)",
+        "coxph(Surv(time, status) ~ treatment, data = df)",
+        "chisq.test(Surv(time, status) ~ treatment, data = df)"
+      ],
+      "correct": 0,
+      "explanation": "survdiff() performs the log-rank test and returns the chi-squared statistic and p-value.",
+      "detailedExplanation": "<pre><code>survdiff(Surv(time, status) ~ treatment, data = df)</code></pre>"
+    },
+    {
+      "id": "ps7-r4",
+      "type": "multiple-choice",
+      "tags": ["r", "code", "cox-regression"],
+      "question": "Which command fits a Cox proportional hazards model for treatment?",
+      "options": [
+        "coxph(Surv(time, status) ~ treatment, data = df)",
+        "survfit(Surv(time, status) ~ treatment, data = df)",
+        "glm(time ~ treatment, family = poisson, data = df)",
+        "lm(time ~ treatment, data = df)"
+      ],
+      "correct": 0,
+      "explanation": "coxph() is the Cox proportional hazards regression function in the survival package.",
+      "detailedExplanation": "<pre><code>model &lt;- coxph(Surv(time, status) ~ treatment, data = df)\nsummary(model)</code></pre>"
+    },
+    {
+      "id": "ps7-r5",
+      "type": "multiple-choice",
+      "tags": ["r", "code", "proportional-hazards"],
+      "question": "Which command tests the proportional hazards assumption after fitting a Cox model?",
+      "options": [
+        "cox.zph(model)",
+        "coxph(model)",
+        "survdiff(model)",
+        "anova(model)"
+      ],
+      "correct": 0,
+      "explanation": "cox.zph() tests proportional hazards using scaled Schoenfeld residuals.",
+      "detailedExplanation": "<pre><code>cox.zph(model)\nplot(cox.zph(model))</code></pre>"
+    },
+    {
+      "id": "ps7-r6",
+      "type": "multiple-choice",
+      "tags": ["r", "code", "hazard-ratio"],
+      "question": "What does exp(coef(cox_model)) return?",
+      "options": [
+        "Hazard ratios for the predictors.",
+        "Predicted survival probabilities.",
+        "Cumulative incidence estimates.",
+        "The baseline hazard."
+      ],
+      "correct": 0,
+      "explanation": "Cox coefficients are log hazard ratios, so exponentiating gives hazard ratios.",
+      "detailedExplanation": "<pre><code>exp(coef(model))\nexp(confint(model))</code></pre>"
+    },
+    {
+      "id": "ps7-r7",
+      "type": "multiple-choice",
+      "tags": ["r", "code", "cumulative-hazard"],
+      "question": "Which command plots the Nelson-Aalen cumulative hazard from a survfit object?",
+      "options": [
+        "plot(fit, fun = \"cumhaz\")",
+        "plot(fit, fun = \"surv\")",
+        "plot(fit, fun = \"cloglog\")",
+        "plot(fit, fun = \"hazard\")"
+      ],
+      "correct": 0,
+      "explanation": "The fun = \"cumhaz\" argument plots the cumulative hazard rather than the survival curve.",
+      "detailedExplanation": "<p>The default plot shows survival. <code>fun = \"cloglog\"</code> is used for checking proportional hazards with a complementary log-log plot.</p>"
+    },
+    {
+      "id": "ps7-r8",
+      "type": "multiple-choice",
+      "tags": ["r", "code", "kaplan-meier"],
+      "question": "What does summary(fit, times = c(30, 180)) report for a survfit object?",
+      "options": [
+        "Survival estimates, risk sets, and confidence intervals at 30 and 180 days.",
+        "The median survival time only.",
+        "A new Kaplan-Meier model fitted at 30 and 180 days.",
+        "The log-rank test at 30 and 180 days."
+      ],
+      "correct": 0,
+      "explanation": "The times argument returns summary quantities at the requested follow-up times.",
+      "detailedExplanation": "<pre><code>summary(fit, times = c(30, 180))</code></pre>"
+    },
+    {
+      "id": "ps7-r9",
+      "type": "multiple-choice",
+      "tags": ["r", "code", "stratification"],
+      "question": "What does adding strata(site) to a coxph() formula do?",
+      "options": [
+        "Allows a separate baseline hazard for each site without estimating site hazard ratios.",
+        "Estimates a hazard ratio for each site.",
+        "Removes site from the analysis.",
+        "Splits follow-up time by site."
+      ],
+      "correct": 0,
+      "explanation": "Stratification creates separate baseline hazards within strata, adjusting for the stratifying variable without reporting its coefficients.",
+      "detailedExplanation": "<pre><code>coxph(Surv(time, status) ~ treatment + strata(site),\n  data = df)</code></pre>"
+    }
+  ]
+}

@@ -1,0 +1,307 @@
+{
+  "chapterTitle": "Part A: Consolidating Concepts",
+  "chapterDescription": "Linear regression concepts from Problem Set 2, with R commands for fitting and interpreting models.",
+  "problems": [
+    {
+      "id": "ps2-a1a",
+      "type": "multiple-choice",
+      "tags": ["statistics", "linear-regression"],
+      "question": "A regression of blood pressure (mmHg) on weight (kg) gives β0 = 102.25 and β1 = 0.20. Which interpretation of β1 is correct?",
+      "options": [
+        "A 1kg increase in weight is associated with an increase in average blood pressure by 102.25mmHg.",
+        "A 1mmHg increase in blood pressure is associated with an average weight increase by 0.20kg.",
+        "A 0.2kg increase in weight is associated with an increase in average blood pressure by 102.25mmHg.",
+        "A 1kg increase in weight is associated with an increase in average blood pressure by 0.20mmHg.",
+        "A 1kg increase in weight increases average blood pressure by 0.20mmHg."
+      ],
+      "correct": 3,
+      "explanation": "The slope β1 is the change in the average outcome for a one-unit increase in the exposure, so a 1kg higher weight is associated with 0.20mmHg higher average blood pressure.",
+      "detailedExplanation": "<p>In a simple linear regression, <strong>β1</strong> describes the association between a one-unit change in x and the mean of y. It is an estimated association in the sample, not proof that changing weight causes blood pressure to change.</p>"
+    },
+    {
+      "id": "ps2-a1b",
+      "type": "multiple-choice",
+      "tags": ["statistics", "linear-regression"],
+      "question": "In the same regression, what does the intercept β0 = 102.25 represent?",
+      "options": [
+        "The average blood pressure is 102.25mmHg.",
+        "The average blood pressure of an individual who weighs 0 kg is 102.25mmHg.",
+        "The average blood pressure of an individual who weighs 0.2 kg is 102.25mmHg.",
+        "The average blood pressure increases by 0.2 kg per kg of weight."
+      ],
+      "correct": 1,
+      "explanation": "The intercept is the predicted mean outcome when the exposure equals zero, which here means a weight of 0 kg.",
+      "detailedExplanation": "<p>β0 is the <strong>predicted value of y when x = 0</strong>. A weight of 0 kg is outside the plausible range of the data, so the intercept is mainly a mathematical anchor rather than a clinically meaningful blood pressure.</p>"
+    },
+    {
+      "id": "ps2-a2",
+      "type": "multiple-choice",
+      "tags": ["statistics", "linear-regression"],
+      "question": "A residual is defined as:",
+      "options": [
+        "The difference between the actual y values and the mean of y.",
+        "The difference between the actual y values and the predicted y values.",
+        "The predicted value of y for the average x value.",
+        "The square root of the slope."
+      ],
+      "correct": 1,
+      "explanation": "A residual is the observed outcome minus the outcome predicted by the regression model.",
+      "detailedExplanation": "<p>Residual = <strong>observed y − fitted y</strong>. Residuals are used to check assumptions such as linearity, constant variance, and normality.</p>"
+    },
+    {
+      "id": "ps2-a3",
+      "type": "multiple-choice",
+      "tags": ["statistics", "linear-regression", "assumptions"],
+      "question": "Regardless of the value of x, the standard deviation of the distribution of y values about the regression line is the same. This assumption is called:",
+      "options": [
+        "random error.",
+        "heteroscedasticity.",
+        "homoscedasticity.",
+        "residual analysis."
+      ],
+      "correct": 2,
+      "explanation": "Homoscedasticity means the variance of the residuals is constant across fitted values.",
+      "detailedExplanation": "<p><strong>Homoscedasticity</strong> is the assumption of equal residual variance. <strong>Heteroscedasticity</strong> describes the opposite pattern, where the spread of residuals changes with x or with the fitted value.</p>"
+    },
+    {
+      "id": "ps2-a4",
+      "type": "multiple-choice",
+      "tags": ["statistics", "linear-regression"],
+      "question": "In the regression equation y = β0 + β1x, β0 is the:",
+      "options": [
+        "slope of the line.",
+        "independent variable.",
+        "y intercept.",
+        "coefficient of determination."
+      ],
+      "correct": 2,
+      "explanation": "β0 is the y intercept, while β1 is the slope and x is the independent variable.",
+      "detailedExplanation": "<p>The coefficient of determination is R², not β0. The intercept sets where the regression line crosses the y axis (x = 0).</p>"
+    },
+    {
+      "id": "ps2-a5",
+      "type": "multiple-choice",
+      "tags": ["statistics", "linear-regression", "prediction"],
+      "question": "Plasma volume (litres) is modelled as 0.0857 + 0.0436 × weight (kg). What plasma volume would you expect for a man weighing 85kg?",
+      "options": ["3.79 litres", "2.70 litres", "3.71 litres", "3.00 litres"],
+      "correct": 0,
+      "explanation": "Substituting weight = 85 gives 0.0857 + 0.0436 × 85 = 3.7917, about 3.79 litres.",
+      "detailedExplanation": "<p>0.0857 + (0.0436 × 85) = 0.0857 + 3.706 = <strong>3.7917 litres</strong>.</p>"
+    },
+    {
+      "id": "ps2-a6",
+      "type": "multiple-choice",
+      "tags": ["statistics", "linear-regression"],
+      "question": "Least squares regression calculates the best fitting line by minimising the sum of the squares of the _______ deviations.",
+      "options": ["Vertical", "Horizontal", "Both of these", "None of these"],
+      "correct": 0,
+      "explanation": "Ordinary least squares minimises the squared vertical distances between observed and fitted values.",
+      "detailedExplanation": "<p>The vertical deviations are the residuals, observed y minus predicted y. Squaring them prevents positive and negative deviations from cancelling.</p>"
+    },
+    {
+      "id": "ps2-a7",
+      "type": "multiple-choice",
+      "tags": ["statistics", "linear-regression", "degrees-of-freedom"],
+      "question": "A simple linear regression is fit to a dataset of 10 samples. How many degrees of freedom are there for the residuals?",
+      "options": ["10", "9", "8", "7"],
+      "correct": 2,
+      "explanation": "A simple linear regression estimates an intercept and one slope, so residual degrees of freedom are n − 2 = 10 − 2 = 8.",
+      "detailedExplanation": "<p>Residual degrees of freedom = <strong>n − number of estimated parameters</strong>. With an intercept and a slope, that is 10 − 2 = <strong>8</strong>.</p>"
+    },
+    {
+      "id": "ps2-a8",
+      "type": "multiple-choice",
+      "tags": ["statistics", "linear-regression", "assumptions"],
+      "question": "Which of the following is not an assumption underlying linear regression between outcome y and exposure x?",
+      "options": [
+        "There is a linear relationship between x and y.",
+        "The residuals are independent of each other.",
+        "For any value of x, y is normally distributed.",
+        "The outcome variable is binary."
+      ],
+      "correct": 3,
+      "explanation": "Linear regression assumes a continuous outcome; a binary outcome calls for logistic regression.",
+      "detailedExplanation": "<p>Linear regression assumes linearity, independent residuals, constant variance, and normally distributed residuals (for inference). It does not require a binary outcome.</p>"
+    },
+    {
+      "id": "ps2-a9",
+      "type": "multiple-choice",
+      "tags": ["statistics", "correlation"],
+      "question": "Which of the following is true of the correlation coefficient?",
+      "options": [
+        "A correlation coefficient = 100 indicates perfect positive correlation.",
+        "The correlation coefficient is independent of the beta1 regression coefficient.",
+        "The correlation coefficient is the number of standard deviations that the outcome variable changes for a standard deviation change in the exposure variable.",
+        "A correlation coefficient = 0 indicates negative correlation."
+      ],
+      "correct": 2,
+      "explanation": "The correlation coefficient measures the change in the outcome in standard-deviation units per standard-deviation change in the exposure.",
+      "detailedExplanation": "<p>The correlation coefficient is bounded between −1 and 1, so 100 is impossible. It is related to the regression slope through <strong>β1 = r × (SD_y / SD_x)</strong>. A value of 0 indicates no linear correlation, not a negative one.</p>"
+    },
+    {
+      "id": "ps2-a10",
+      "type": "multiple-choice",
+      "tags": ["statistics", "normality"],
+      "question": "Which of the following cannot be used to test for departures from normality?",
+      "options": [
+        "Skewness and Kurtosis.",
+        "Shapiro-Wilk test.",
+        "Inverse normal plots.",
+        "Logarithmic transformation."
+      ],
+      "correct": 3,
+      "explanation": "A logarithmic transformation is a remedy for skewness, not a test for departures from normality.",
+      "detailedExplanation": "<p>Skewness and kurtosis, the Shapiro-Wilk test, and inverse normal (Q-Q) plots are used to assess normality. A log transformation changes the scale of the data and may improve normality, but it does not test it.</p>"
+    },
+    {
+      "id": "ps2-r1",
+      "type": "multiple-choice",
+      "tags": ["r", "code", "linear-regression"],
+      "question": "After fitting model <- lm(fev1 ~ height, data = perulung_ems), which command extracts the estimated coefficients?",
+      "options": [
+        "coef(model)",
+        "resid(model)",
+        "fitted(model)",
+        "summary(model)"
+      ],
+      "correct": 0,
+      "explanation": "coef() returns the estimated intercept and slope. resid() returns residuals, fitted() returns predicted values, and summary() returns the full model table.",
+      "detailedExplanation": "<pre><code>model &lt;- lm(fev1 ~ height, data = perulung_ems)\ncoef(model)</code></pre>"
+    },
+    {
+      "id": "ps2-r2",
+      "type": "multiple-choice",
+      "tags": ["r", "code", "linear-regression"],
+      "question": "Which command calculates 95% confidence intervals for the coefficients of a fitted linear model?",
+      "options": [
+        "confint(model)",
+        "summary(model)",
+        "anova(model)",
+        "predict(model)"
+      ],
+      "correct": 0,
+      "explanation": "confint() returns confidence intervals for model parameters, using a 95% level by default.",
+      "detailedExplanation": "<pre><code>confint(model)\nconfint(model, level = 0.99)  # 99% interval</code></pre>"
+    },
+    {
+      "id": "ps2-r3",
+      "type": "multiple-choice",
+      "tags": ["r", "code", "categorical"],
+      "question": "Which command converts height into three groups: below 120cm, 120 to 130cm, and above 130cm?",
+      "options": [
+        "cut(height, breaks = c(-Inf, 120, 130, Inf))",
+        "ifelse(height < 120, 120, 130)",
+        "factor(height, levels = 3)",
+        "relevel(height, ref = 120)"
+      ],
+      "correct": 0,
+      "explanation": "cut() converts a numeric variable into intervals defined by breaks; -Inf and Inf include the extremes.",
+      "detailedExplanation": "<pre><code>height_cat &lt;- cut(height,\n  breaks = c(-Inf, 120, 130, Inf))</code></pre><p>By default the intervals are right-closed and left-open, so 120 falls in the second group.</p>"
+    },
+    {
+      "id": "ps2-r4",
+      "type": "multiple-choice",
+      "tags": ["r", "code", "categorical"],
+      "question": "What does relevel(factor(height_cat), ref = \"120-130\") do?",
+      "options": [
+        "Sets the \"120-130\" level as the reference category.",
+        "Removes the \"120-130\" level from the data.",
+        "Renames every level to \"120-130\".",
+        "Converts the variable back to numeric."
+      ],
+      "correct": 0,
+      "explanation": "relevel() changes which factor level is the reference, which changes the interpretation of the other coefficients.",
+      "detailedExplanation": "<p>In a regression with a categorical predictor, the reference level becomes the comparison group. relevel() does not remove or rename levels.</p>"
+    },
+    {
+      "id": "ps2-r5",
+      "type": "multiple-choice",
+      "tags": ["r", "code", "data-wrangling"],
+      "question": "What does ifelse(AgeMonths < 24, Length, Height) return?",
+      "options": [
+        "Length when AgeMonths is below 24, otherwise Height.",
+        "Height when AgeMonths is below 24, otherwise Length.",
+        "The smaller of Length and Height.",
+        "A logical vector indicating which values are missing."
+      ],
+      "correct": 0,
+      "explanation": "ifelse(test, yes, no) returns the first value when the test is TRUE and the second when it is FALSE.",
+      "detailedExplanation": "<p>Here the test is <code>AgeMonths &lt; 24</code>, so children under 24 months get <strong>Length</strong> and older children get <strong>Height</strong>.</p>"
+    },
+    {
+      "id": "ps2-r6",
+      "type": "multiple-choice",
+      "tags": ["r", "code", "subsetting"],
+      "question": "Which command keeps only children with AgeMonths below 120 in the NHANES data?",
+      "options": [
+        "subset(NHANES, AgeMonths < 120)",
+        "subset(NHANES, AgeMonths > 120)",
+        "NHANES[NHANES$AgeMonths < 120]",
+        "filter(NHANES, AgeMonths = 120)"
+      ],
+      "correct": 0,
+      "explanation": "subset() applies a logical condition to rows. The three-index form without a comma selects columns, not rows.",
+      "detailedExplanation": "<pre><code>nhanes_child &lt;- subset(NHANES, AgeMonths &lt; 120)</code></pre><p>Equivalently: <code>NHANES[NHANES$AgeMonths &lt; 120, ]</code>.</p>"
+    },
+    {
+      "id": "ps2-r7",
+      "type": "multiple-choice",
+      "tags": ["r", "code", "linear-regression"],
+      "question": "What does summary(model) show for a fitted linear regression?",
+      "options": [
+        "Coefficient estimates, standard errors, test statistics, p-values, and model fit statistics.",
+        "Only the predicted values for each observation.",
+        "Only the residuals sorted by size.",
+        "A histogram of the outcome variable."
+      ],
+      "correct": 0,
+      "explanation": "summary() reports the coefficient table and model-level statistics such as R-squared and residual standard error.",
+      "detailedExplanation": "<p>Use <code>coef(model)</code> or <code>confint(model)</code> when you only need the coefficients or intervals.</p>"
+    },
+    {
+      "id": "ps2-r8",
+      "type": "multiple-choice",
+      "tags": ["r", "code", "prediction"],
+      "question": "Which command predicts height for new values of age from a fitted model?",
+      "options": [
+        "predict(model, newdata = data.frame(age = c(8, 9, 10)))",
+        "summary(model, newdata = data.frame(age = c(8, 9, 10)))",
+        "resid(model, newdata = data.frame(age = c(8, 9, 10)))",
+        "confint(model, newdata = data.frame(age = c(8, 9, 10)))"
+      ],
+      "correct": 0,
+      "explanation": "predict() uses the fitted model to compute predicted values for newdata.",
+      "detailedExplanation": "<pre><code>predict(model, newdata = data.frame(age = 8))</code></pre><p>Add <code>interval = \"confidence\"</code> or <code>\"prediction\"</code> for interval estimates.</p>"
+    },
+    {
+      "id": "ps2-r9",
+      "type": "multiple-choice",
+      "tags": ["r", "code", "formula"],
+      "question": "What does the formula height ~ age + sex specify?",
+      "options": [
+        "Main effects of age and sex, without an interaction.",
+        "An interaction between age and sex only.",
+        "A model predicting sex from height and age.",
+        "A model with no intercept."
+      ],
+      "correct": 0,
+      "explanation": "The + operator adds main effects. An interaction would be written with * or :.",
+      "detailedExplanation": "<p><code>height ~ age + sex</code> estimates the effect of age adjusted for sex and the effect of sex adjusted for age.</p>"
+    },
+    {
+      "id": "ps2-r10",
+      "type": "multiple-choice",
+      "tags": ["r", "code", "formula", "interaction"],
+      "question": "Which formula fits a model that allows the effect of age on height to differ by sex?",
+      "options": [
+        "height ~ age * sex",
+        "height ~ age + sex",
+        "height ~ age - sex",
+        "height ~ sex"
+      ],
+      "correct": 0,
+      "explanation": "The * operator includes both main effects and their interaction; it lets the age slope vary by sex.",
+      "detailedExplanation": "<p><code>height ~ age * sex</code> is shorthand for <code>height ~ age + sex + age:sex</code>. The <code>age:sex</code> term is the interaction.</p>"
+    }
+  ]
+}

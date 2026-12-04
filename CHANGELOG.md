@@ -1,5 +1,11 @@
 # Changelog
 
+## ISTDA Problem Sets 1–9 Content
+
+- Added Part A question sets for **Problem Sets 2–9** (166 new questions total), converting all Part A items into multiple-choice or multi-select questions.
+- Added R code questions to every problem set, covering linear and multiple regression, contingency tables and exact tests, logistic regression, Poisson regression and offsets, Kaplan-Meier and Cox models, likelihood-ratio tests, and multiple imputation.
+- Expanded `config.js` to nine units, one per problem set, and updated the static `<title>`/`<meta description>`.
+
 ## ISTDA Problem Set 1 Content
 
 - Replaced the sample chapter with **Part A: Consolidating Concepts** — 10 multiple-choice questions on standard deviation, the normal distribution, Z-scores, the central limit theorem, the t distribution, and confidence intervals.

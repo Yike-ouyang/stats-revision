@@ -1,0 +1,393 @@
+{
+  "chapterTitle": "Part A: Consolidating Concepts",
+  "chapterDescription": "Likelihood, Bayesian inference, and missing data concepts from Problem Set 9, with R commands for imputation.",
+  "problems": [
+    {
+      "id": "ps9-a1",
+      "type": "multiple-choice",
+      "tags": ["statistics", "likelihood"],
+      "question": "Which of the following is not true of the likelihood approach to estimating parameters?",
+      "options": [
+        "It can be generalised to any statistical model, to estimate any number of parameters.",
+        "It provides the basis for fitting logistic, Poisson, and Cox regression models.",
+        "It involves calculating the probability, or likelihood, of the observed data for different parameter values.",
+        "It assumes the data are normally distributed."
+      ],
+      "correct": 3,
+      "explanation": "The likelihood approach is general and does not assume normally distributed data; the distributional assumption depends on the chosen model.",
+      "detailedExplanation": "<p>Maximum likelihood applies to logistic, Poisson, and Cox models, none of which assume a normal outcome distribution.</p>"
+    },
+    {
+      "id": "ps9-a2",
+      "type": "multiple-choice",
+      "tags": ["statistics", "likelihood-ratio-test"],
+      "question": "What is the likelihood ratio (LR) statistic?",
+      "options": [
+        "The parameter value that maximises the likelihood of the observed result.",
+        "A goodness-of-fit statistic that can compare two nested models based on the ratio of their likelihoods.",
+        "A statistic defined as 2 × log(LR).",
+        "A goodness-of-fit statistic based on the quadratic approximation to the log likelihood ratio."
+      ],
+      "correct": 1,
+      "explanation": "The likelihood ratio statistic compares the likelihoods of two nested models.",
+      "detailedExplanation": "<p>The test statistic is actually −2 log(LR), which is chi-squared distributed. The quadratic approximation underlies the Wald statistic.</p>"
+    },
+    {
+      "id": "ps9-a3",
+      "type": "multiple-choice",
+      "tags": ["statistics", "logistic-regression"],
+      "question": "Which regression model uses a logit link function?",
+      "options": [
+        "Linear regression",
+        "Logistic regression",
+        "Poisson regression",
+        "Cox regression"
+      ],
+      "correct": 1,
+      "explanation": "Logistic regression uses the logit link, modelling log odds as a linear function of the predictors.",
+      "detailedExplanation": "<p>Linear regression uses an identity link, Poisson regression uses a log link, and Cox regression models the log hazard.</p>"
+    },
+    {
+      "id": "ps9-a4",
+      "type": "multiple-choice",
+      "tags": ["statistics", "linear-regression"],
+      "question": "Which regression model assumes that the effects of exposures combine in an additive manner?",
+      "options": [
+        "Multiple linear regression",
+        "Logistic regression",
+        "Poisson regression",
+        "Cox regression"
+      ],
+      "correct": 0,
+      "explanation": "Multiple linear regression is additive on the original outcome scale.",
+      "detailedExplanation": "<p>Logistic, Poisson, and Cox regression are multiplicative on the odds, rate, and hazard scales respectively.</p>"
+    },
+    {
+      "id": "ps9-a5",
+      "type": "multiple-choice",
+      "tags": ["statistics", "maximum-likelihood"],
+      "question": "True or false: regression coefficients are maximum likelihood estimates.",
+      "options": ["True", "False"],
+      "correct": 0,
+      "explanation": "The regression coefficients in these models are maximum likelihood estimates, or equivalent to them in the normal linear case.",
+      "detailedExplanation": "<p>For linear regression, least squares and maximum likelihood give the same coefficient estimates under normal errors. Logistic, Poisson, and Cox models are fitted by maximum likelihood.</p>"
+    },
+    {
+      "id": "ps9-a6",
+      "type": "multiple-choice",
+      "tags": ["statistics", "maximum-likelihood", "linear-regression"],
+      "question": "Why can linear regression coefficients be obtained using least squares as well as maximum likelihood?",
+      "options": [
+        "Because linear regression is based on the normal distribution, its log likelihood has an exact quadratic form.",
+        "It cannot; the two methods give different coefficients.",
+        "Because linear regression is a conditional regression model.",
+        "Because linear regression is a generalised linear model."
+      ],
+      "correct": 0,
+      "explanation": "With normal errors, the log likelihood is a quadratic function, so maximising it is equivalent to minimising the sum of squared residuals.",
+      "detailedExplanation": "<p>This equivalence is specific to the normal linear model and does not hold for every generalised linear model.</p>"
+    },
+    {
+      "id": "ps9-a7",
+      "type": "multiple-choice",
+      "tags": ["statistics", "model-choice"],
+      "question": "When choosing a regression model for an outcome, what should be considered?",
+      "options": [
+        "Which model uses as much information in the data as possible.",
+        "Starting with a simpler model and building up to a more complex one.",
+        "Comparing different models and checking that results are consistent.",
+        "All of the above."
+      ],
+      "correct": 3,
+      "explanation": "Model choice should consider information use, model complexity, and consistency across reasonable models.",
+      "detailedExplanation": "<p>Different models make different assumptions and use different parts of the outcome information, so comparing them is useful.</p>"
+    },
+    {
+      "id": "ps9-a8",
+      "type": "multiple-choice",
+      "tags": ["statistics", "hypothesis-test"],
+      "question": "When could hypothesis testing in regression models be used?",
+      "options": [
+        "To decide whether to include an additional exposure variable.",
+        "To decide whether to include an exposure or confounder in linear or categorical form.",
+        "To test whether a variable is causally related to the outcome.",
+        "To compare non-nested models.",
+        "To test whether effect modification is present.",
+        "a, b, e",
+        "a, c, e",
+        "All of the above."
+      ],
+      "correct": 5,
+      "explanation": "Hypothesis tests can help with variable inclusion, functional form, and effect modification, but not with proving causation or comparing non-nested models.",
+      "detailedExplanation": "<p>Causal inference requires design and subject-matter reasoning, not merely a significant regression coefficient. Non-nested models are compared with criteria such as AIC, not a standard hypothesis test.</p>"
+    },
+    {
+      "id": "ps9-a9",
+      "type": "multiple-choice",
+      "tags": ["statistics", "confounding"],
+      "question": "Which of the following is true of confounding?",
+      "options": [
+        "A confounding variable C is associated with both the exposure E and the outcome D, and is not on the causal pathway from E to D.",
+        "A confounding variable can be identified using statistical associations alone.",
+        "A confounding variable can be controlled for by including an interaction term.",
+        "Statistical strategies are more important than external knowledge when choosing confounders."
+      ],
+      "correct": 0,
+      "explanation": "A confounder is associated with the exposure and the outcome and lies outside the causal pathway between them.",
+      "detailedExplanation": "<p>Statistical association alone cannot establish confounding; external knowledge about the causal structure is needed. Adjustment is done by including the confounder, not an interaction.</p>"
+    },
+    {
+      "id": "ps9-a10",
+      "type": "multiple-choice",
+      "tags": ["statistics", "causality"],
+      "question": "Which of the following provide evidence to support a causal relationship between an exposure and an outcome?",
+      "options": [
+        "A reasonable biological mechanism linking the outcome to the exposure.",
+        "Consistency with other findings and no non-causal explanation such as bias or confounding.",
+        "The exposure precedes the outcome in time.",
+        "All of the above."
+      ],
+      "correct": 3,
+      "explanation": "Mechanism, consistency, temporality, and absence of alternative explanations all support causal inference.",
+      "detailedExplanation": "<p>No single criterion is sufficient on its own, but together they strengthen the case for a causal relationship.</p>"
+    },
+    {
+      "id": "ps9-a11",
+      "type": "multiple-choice",
+      "tags": ["statistics", "missing-data"],
+      "question": "How can we ensure a non-biased estimate in the presence of missing data?",
+      "options": [
+        "Make assumptions about the distribution of the missing data.",
+        "Run a statistical test to determine the type of missing data.",
+        "We cannot be 100% certain of a non-biased estimate because missing data mechanisms are untestable from the data alone.",
+        "Avoid making assumptions about the distribution of the missing data."
+      ],
+      "correct": 2,
+      "explanation": "The missing data mechanism cannot be verified from the observed data, so assumptions are always needed and bias cannot be ruled out with certainty.",
+      "detailedExplanation": "<p>Statistical tests cannot definitively distinguish MCAR, MAR, and MNAR. Sensitivity analyses and subject-matter knowledge are needed.</p>"
+    },
+    {
+      "id": "ps9-a12a",
+      "type": "multiple-choice",
+      "tags": ["statistics", "missing-data", "mcar"],
+      "question": "Which scenario best illustrates data that are missing completely at random (MCAR)?",
+      "options": [
+        "Blood pressure measurements are missing because an automatic sphygmomanometer broke down.",
+        "Individuals with high blood pressure are more likely to miss clinic appointments because they have headaches.",
+        "Missing blood pressure measurements may be lower than measured ones, but only because younger people are more likely to have missing measurements."
+      ],
+      "correct": 0,
+      "explanation": "MCAR means missingness does not depend on observed or unobserved values. Equipment breakdown is unrelated to blood pressure.",
+      "detailedExplanation": "<p>The second scenario depends on the unobserved blood pressure value, which is MNAR. The third depends on age, which is observed, which is MAR.</p>"
+    },
+    {
+      "id": "ps9-a12b",
+      "type": "multiple-choice",
+      "tags": ["statistics", "missing-data", "mnar"],
+      "question": "Which scenario best illustrates data that are missing not at random (MNAR)?",
+      "options": [
+        "Blood pressure measurements are missing because an automatic sphygmomanometer broke down.",
+        "Individuals with high blood pressure are more likely to miss clinic appointments because they have headaches.",
+        "Missing blood pressure measurements may be lower than measured ones, but only because younger people are more likely to have missing measurements."
+      ],
+      "correct": 1,
+      "explanation": "MNAR means missingness depends on the unobserved value itself; here, high blood pressure increases the chance that the measurement is missing.",
+      "detailedExplanation": "<p>The missingness is driven by the value that would have been measured, so the observed data alone cannot fully explain it.</p>"
+    },
+    {
+      "id": "ps9-a12c",
+      "type": "multiple-choice",
+      "tags": ["statistics", "missing-data", "mar"],
+      "question": "Which scenario best illustrates data that are missing at random (MAR)?",
+      "options": [
+        "Blood pressure measurements are missing because an automatic sphygmomanometer broke down.",
+        "Individuals with high blood pressure are more likely to miss clinic appointments because they have headaches.",
+        "Missing blood pressure measurements may be lower than measured ones, but only because younger people are more likely to have missing measurements."
+      ],
+      "correct": 2,
+      "explanation": "MAR means missingness depends on observed data, here age, but not on the unobserved value after accounting for those observed variables.",
+      "detailedExplanation": "<p>The missingness is explained by age, which is recorded, so imputation can use age to address the missingness.</p>"
+    },
+    {
+      "id": "ps9-a13",
+      "type": "multiple-choice",
+      "tags": ["statistics", "missing-data", "complete-case"],
+      "question": "When is it acceptable to carry out complete case analysis?",
+      "options": [
+        "If only the outcome is missing and the analysis adjusts for all observed exposure variables that predict missingness of the outcome.",
+        "If the data are missing completely at random.",
+        "Both a and b.",
+        "Complete case analysis is never recommended."
+      ],
+      "correct": 2,
+      "explanation": "Complete case analysis can be valid under MCAR, or when missingness depends only on observed covariates that are adjusted for.",
+      "detailedExplanation": "<p>Complete case analysis is not always wrong, but it can be biased when the missingness depends on unobserved values or on the outcome itself.</p>"
+    },
+    {
+      "id": "ps9-a14",
+      "type": "multiple-choice",
+      "tags": ["statistics", "missing-data", "imputation"],
+      "question": "Which imputation methods can give a false sense of precision?",
+      "options": [
+        "Single imputation such as last observation carried forward.",
+        "Mean imputation.",
+        "Regression imputation.",
+        "Stochastic imputation.",
+        "All of the above."
+      ],
+      "correct": 4,
+      "explanation": "All of these methods can understate uncertainty, because a single completed dataset is treated as if the imputed values were known exactly.",
+      "detailedExplanation": "<p>Multiple imputation is preferred because it propagates the uncertainty from imputation into the final standard errors.</p>"
+    },
+    {
+      "id": "ps9-a15",
+      "type": "multiple-choice",
+      "tags": ["statistics", "missing-data", "multiple-imputation"],
+      "question": "Which sequence correctly orders the steps of multiple imputation?",
+      "options": [
+        "Assess whether MAR is reasonable, define an imputation model, create K imputed datasets, fit the model to each dataset, obtain parameters from each dataset, pool with Rubin's rules, report a pooled estimate.",
+        "Assess whether MAR is reasonable, create K imputed datasets, define an imputation model, fit the model, pool with Rubin's rules, obtain parameters, report a pooled estimate.",
+        "Define an imputation model, assess whether MAR is reasonable, create K imputed datasets, fit the model, obtain parameters, pool with Rubin's rules, report a pooled estimate.",
+        "Create K imputed datasets, define an imputation model, assess whether MAR is reasonable, fit the model, obtain parameters, pool with Rubin's rules, report a pooled estimate."
+      ],
+      "correct": 0,
+      "explanation": "Assess the mechanism, specify the imputation model, create the imputations, analyse each dataset, then pool the results.",
+      "detailedExplanation": "<p>Rubin's rules combine the within-imputation and between-imputation variance, which is why pooling happens after analysing each imputed dataset.</p>"
+    },
+    {
+      "id": "ps9-a16",
+      "type": "multiple-choice",
+      "tags": ["statistics", "bayesian"],
+      "question": "True or false: Bayesian inference is concerned with estimating the probability of the observed data for given model parameters.",
+      "options": ["True", "False"],
+      "correct": 1,
+      "explanation": "Bayesian inference estimates the probability of the parameters given the data, not the probability of the data given the parameters.",
+      "detailedExplanation": "<p>The likelihood describes the probability of the data given the parameters. The Bayesian posterior reverses this conditional relationship using the prior.</p>"
+    },
+    {
+      "id": "ps9-r1",
+      "type": "multiple-choice",
+      "tags": ["r", "code", "missing-data"],
+      "question": "Which command returns a logical vector that is TRUE where a value is missing?",
+      "options": ["is.na(x)", "na.omit(x)", "complete.cases(x)", "sum(x)"],
+      "correct": 0,
+      "explanation": "is.na() flags missing values one by one; na.omit() removes them and complete.cases() checks whole rows.",
+      "detailedExplanation": "<pre><code>is.na(x)\nsum(is.na(x))  # count missing values</code></pre>"
+    },
+    {
+      "id": "ps9-r2",
+      "type": "multiple-choice",
+      "tags": ["r", "code", "imputation"],
+      "question": "Which command fits a linear regression imputation model for BPSys1 using gender, age, race, and BMI on complete cases?",
+      "options": [
+        "lm(BPSys1 ~ gender + age + Race1 + BMI, data = complete_data)",
+        "lm(BPSys1, data = complete_data)",
+        "glm(BPSys1 ~ gender + age + Race1 + BMI, family = binomial)",
+        "predict(BPSys1 ~ gender + age + Race1 + BMI)"
+      ],
+      "correct": 0,
+      "explanation": "lm() fits a linear model with the listed covariates on the complete-case dataset.",
+      "detailedExplanation": "<pre><code>fit &lt;- lm(BPSys1 ~ gender + age + Race1 + BMI,\n  data = complete_data)</code></pre>"
+    },
+    {
+      "id": "ps9-r3",
+      "type": "multiple-choice",
+      "tags": ["r", "code", "imputation"],
+      "question": "Which command predicts BPSys1 for rows with missing values using a fitted imputation model?",
+      "options": [
+        "predict(fit, newdata = missing_rows)",
+        "resid(fit, newdata = missing_rows)",
+        "coef(fit, newdata = missing_rows)",
+        "summary(fit, newdata = missing_rows)"
+      ],
+      "correct": 0,
+      "explanation": "predict() evaluates the fitted model at the covariate values in newdata.",
+      "detailedExplanation": "<pre><code>predicted &lt;- predict(fit, newdata = missing_rows)</code></pre>"
+    },
+    {
+      "id": "ps9-r4",
+      "type": "multiple-choice",
+      "tags": ["r", "code", "imputation"],
+      "question": "Which command adds random normal noise to predicted means during stochastic imputation?",
+      "options": [
+        "rnorm(n, mean = predicted, sd = sigma)",
+        "pnorm(n, mean = predicted, sd = sigma)",
+        "qnorm(n, mean = predicted, sd = sigma)",
+        "dnorm(n, mean = predicted, sd = sigma)"
+      ],
+      "correct": 0,
+      "explanation": "rnorm() generates random draws from a normal distribution with the specified mean and standard deviation.",
+      "detailedExplanation": "<pre><code>imputed &lt;- rnorm(length(predicted),\n  mean = predicted, sd = sigma)</code></pre>"
+    },
+    {
+      "id": "ps9-r5",
+      "type": "multiple-choice",
+      "tags": ["r", "code", "imputation"],
+      "question": "How can you obtain the residual standard deviation from a fitted linear model?",
+      "options": [
+        "sd(residuals(fit))",
+        "mean(residuals(fit))",
+        "var(fitted(fit))",
+        "coef(fit)"
+      ],
+      "correct": 0,
+      "explanation": "sd() of the residuals gives their standard deviation, which can be used as the noise standard deviation for imputation.",
+      "detailedExplanation": "<pre><code>sigma &lt;- sd(residuals(fit))</code></pre><p>summary(fit) also reports the residual standard error.</p>"
+    },
+    {
+      "id": "ps9-r6",
+      "type": "multiple-choice",
+      "tags": ["r", "code", "imputation"],
+      "question": "Which command samples K sets of regression coefficients from a multivariate normal distribution with mean coef(fit) and covariance vcov(fit)?",
+      "options": [
+        "rmvnorm(K, mean = coef(fit), sigma = vcov(fit))",
+        "rnorm(K, mean = coef(fit), sd = vcov(fit))",
+        "mvrnorm(K, mu = coef(fit), Sigma = vcov(fit))",
+        "sample(coef(fit), K)"
+      ],
+      "correct": 0,
+      "explanation": "rmvnorm() from the mvtnorm package draws multivariate normal samples; it accounts for uncertainty in the coefficients.",
+      "detailedExplanation": "<pre><code>library(mvtnorm)\nbeta_imp &lt;- rmvnorm(K, mean = coef(fit), sigma = vcov(fit))</code></pre>"
+    },
+    {
+      "id": "ps9-r7",
+      "type": "multiple-choice",
+      "tags": ["r", "code", "missing-data"],
+      "question": "Which command removes all rows that contain any missing value?",
+      "options": [
+        "na.omit(df)",
+        "is.na(df)",
+        "sum(is.na(df))",
+        "mean(df, na.rm = TRUE)"
+      ],
+      "correct": 0,
+      "explanation": "na.omit() returns the data with incomplete rows removed.",
+      "detailedExplanation": "<pre><code>complete_data &lt;- na.omit(df)</code></pre><p>This is the basis of a complete-case analysis.</p>"
+    },
+    {
+      "id": "ps9-r8",
+      "type": "multiple-choice",
+      "tags": ["r", "code", "variance"],
+      "question": "Which expression estimates the variance of the sample mean?",
+      "options": [
+        "var(x) / length(x)",
+        "var(x) * length(x)",
+        "mean(x) / length(x)",
+        "sd(x) * length(x)"
+      ],
+      "correct": 0,
+      "explanation": "The variance of the sample mean is the sample variance divided by the sample size.",
+      "detailedExplanation": "<p>Equivalently, the standard error of the mean is <code>sd(x) / sqrt(length(x))</code>, and its square is <code>var(x) / length(x)</code>.</p>"
+    },
+    {
+      "id": "ps9-r9",
+      "type": "multiple-choice",
+      "tags": ["r", "code", "covariance"],
+      "question": "Which command returns the covariance matrix of the estimated regression coefficients?",
+      "options": ["vcov(fit)", "coef(fit)", "resid(fit)", "logLik(fit)"],
+      "correct": 0,
+      "explanation": "vcov() extracts the variance-covariance matrix of the model coefficients.",
+      "detailedExplanation": "<pre><code>vcov(fit)</code></pre><p>It is used to propagate coefficient uncertainty during imputation or to construct Wald intervals.</p>"
+    }
+  ]
+}

@@ -1,0 +1,271 @@
+{
+  "chapterTitle": "Part A: Consolidating Concepts",
+  "chapterDescription": "Logistic regression concepts from Problem Set 5, with R commands for odds ratios and predicted probabilities.",
+  "problems": [
+    {
+      "id": "ps5-a1",
+      "type": "multiple-choice",
+      "tags": ["statistics", "chi-squared"],
+      "question": "Which formula gives the chi-squared goodness-of-fit test for a 2x2 contingency table?",
+      "options": [
+        "χ² = Σ(O − E)²/E, df = 2",
+        "χ² = Σ(O − E)²/O, df = 1",
+        "χ² = Σ(O − E)²/O, df = 2",
+        "χ² = Σ(O − E)²/E, df = 1"
+      ],
+      "correct": 3,
+      "explanation": "The chi-squared statistic divides squared observed-minus-expected differences by the expected count, and a 2x2 table has 1 degree of freedom.",
+      "detailedExplanation": "<p>For a 2x2 table, df = (rows − 1)(columns − 1) = (2 − 1)(2 − 1) = <strong>1</strong>. The denominator must be the expected count E.</p>"
+    },
+    {
+      "id": "ps5-a2",
+      "type": "multiple-choice",
+      "tags": ["statistics", "chi-squared"],
+      "question": "Using the quick 2x2 formula, the exposed group has 25 events and 215 non-events, and the unexposed group has 90 events and 150 non-events. What is χ²?",
+      "options": ["48.31", "53.01", "49.32", "50.32"],
+      "correct": 0,
+      "explanation": "Substituting into n(d1h0 − d0h1)²/(dhn1n0) gives about 48.31.",
+      "detailedExplanation": "<p>n = 480, d1 = 25, h1 = 215, d0 = 90, h0 = 150, d = 115, h = 365, n1 = 240, n0 = 240.</p><p>χ² = 480 × (25×150 − 90×215)² / (115×365×240×240) ≈ <strong>48.31</strong>.</p>"
+    },
+    {
+      "id": "ps5-a3",
+      "type": "multiple-choice",
+      "tags": ["statistics", "logistic-regression"],
+      "question": "Which outcome could be analysed using logistic regression?",
+      "options": [
+        "Alive or dead",
+        "Blood pressure",
+        "Number of heart attack deaths",
+        "All of the above"
+      ],
+      "correct": 0,
+      "explanation": "Logistic regression models a binary outcome such as alive versus dead.",
+      "detailedExplanation": "<p>Blood pressure is continuous, so linear regression is appropriate. The number of deaths is a count, so Poisson regression is appropriate.</p>"
+    },
+    {
+      "id": "ps5-a4",
+      "type": "multiple-choice",
+      "tags": ["statistics", "logistic-regression"],
+      "question": "Which of the following is true of logistic regression?",
+      "options": [
+        "It can compare a binary outcome between two exposure groups.",
+        "It is a multiplicative model.",
+        "It can be used to control for confounding.",
+        "All of the above."
+      ],
+      "correct": 3,
+      "explanation": "Logistic regression compares odds between groups, models effects multiplicatively on the odds scale, and can adjust for confounders.",
+      "detailedExplanation": "<p>The model is linear on the log-odds scale, so odds ratios multiply. Adding covariates allows adjustment for confounding.</p>"
+    },
+    {
+      "id": "ps5-a5",
+      "type": "multiple-choice",
+      "tags": ["statistics", "logistic-regression"],
+      "question": "In a logistic model where Odds of exercising = Baseline × Incentive, what does the baseline parameter represent?",
+      "options": [
+        "The proportion who exercised daily in the baseline group.",
+        "The odds ratio of exercising daily.",
+        "The odds of exercising daily in the baseline group.",
+        "The risk of exercising daily in the baseline group."
+      ],
+      "correct": 2,
+      "explanation": "The baseline term is the odds in the reference group; the incentive term is the odds ratio comparing the incentivised group with the baseline group.",
+      "detailedExplanation": "<p>Odds and risk are different quantities. The baseline parameter is an odds, not a proportion or a risk.</p>"
+    },
+    {
+      "id": "ps5-a6",
+      "type": "multiple-choice",
+      "tags": ["statistics", "logistic-regression", "hypothesis-test"],
+      "question": "What is the null hypothesis associated with the logistic regression above?",
+      "options": [
+        "The odds ratio = 1.",
+        "The log odds ratio = 1.",
+        "The log odds of infection = 0.",
+        "The odds of infection = 1."
+      ],
+      "correct": 0,
+      "explanation": "No association corresponds to an odds ratio of 1, which is a log odds ratio of 0.",
+      "detailedExplanation": "<p>On the log scale the null is β = 0, and exponentiating gives OR = 1.</p>"
+    },
+    {
+      "id": "ps5-a7",
+      "type": "multiple-choice",
+      "tags": ["statistics", "logistic-regression"],
+      "question": "A logistic regression reports log OR = 0.881 (95% CI 0.652 to 1.12), p = 0.02. What are the OR, 95% CI, and p-value on the original scale?",
+      "options": [
+        "0.881 (0.652 to 1.12), p = 0.02",
+        "−0.12 (−0.16 to 0.11), p = 1.02",
+        "2.41 (1.92 to 3.04), p = 0.04",
+        "2.41 (1.92 to 3.04), p = 0.02"
+      ],
+      "correct": 3,
+      "explanation": "Exponentiate the estimate and both confidence limits; the p-value does not change.",
+      "detailedExplanation": "<p>e^0.881 = 2.41, e^0.652 = 1.92, e^1.12 = 3.07. The p-value remains <strong>0.02</strong>.</p>"
+    },
+    {
+      "id": "ps5-a8",
+      "type": "multiple-choice",
+      "tags": ["statistics", "logistic-regression"],
+      "question": "Which statement about odds and log odds is true?",
+      "options": [
+        "Odds are not constrained at all, while log odds are constrained between 0 and infinity.",
+        "Log odds are derived from the odds of the outcome using the logit function.",
+        "Odds are constrained between 0 and 1, while log odds are not constrained.",
+        "Log odds are derived from the probability of the outcome using the logit function."
+      ],
+      "correct": 3,
+      "explanation": "The logit function takes a probability and returns log(p/(1−p)), which is the log odds.",
+      "detailedExplanation": "<p>Probabilities lie between 0 and 1, odds lie between 0 and infinity, and log odds can take any real value. The logit maps probability to log odds.</p>"
+    },
+    {
+      "id": "ps5-a9",
+      "type": "multiple-choice",
+      "tags": ["statistics", "confounding"],
+      "question": "Which of the following is not a requirement for confounding?",
+      "options": [
+        "It must be correlated with the independent variable.",
+        "It must have a causal relationship with the dependent variable.",
+        "It must have a causal relationship with the independent variable.",
+        "It must not be an effect of the independent variable."
+      ],
+      "correct": 2,
+      "explanation": "A confounder must be associated with the exposure and causally affect the outcome, but it does not need to be caused by the exposure.",
+      "detailedExplanation": "<p>The classic confounding structure has the confounder as a common cause of exposure and outcome. Requiring a causal relationship from the confounder to the exposure is too strong; association is sufficient.</p>"
+    },
+    {
+      "id": "ps5-r1",
+      "type": "multiple-choice",
+      "tags": ["r", "code", "logistic-regression"],
+      "question": "Which command fits a logistic regression of death on treatment?",
+      "options": [
+        "glm(death ~ treatment, family = binomial, data = neutron)",
+        "lm(death ~ treatment, data = neutron)",
+        "glm(death ~ treatment, family = gaussian, data = neutron)",
+        "coxph(death ~ treatment, data = neutron)"
+      ],
+      "correct": 0,
+      "explanation": "glm() with family = binomial fits a logistic regression for a binary outcome.",
+      "detailedExplanation": "<pre><code>model &lt;- glm(death ~ treatment,\n  family = binomial, data = neutron)\nsummary(model)</code></pre>"
+    },
+    {
+      "id": "ps5-r2",
+      "type": "multiple-choice",
+      "tags": ["r", "code", "odds-ratio"],
+      "question": "What does exp(coef(model)) return for a logistic regression?",
+      "options": [
+        "Odds ratios for each predictor.",
+        "Predicted probabilities for each observation.",
+        "The log-likelihood of the model.",
+        "Residuals on the probability scale."
+      ],
+      "correct": 0,
+      "explanation": "The coefficients are log odds ratios, so exponentiating them gives odds ratios.",
+      "detailedExplanation": "<pre><code>exp(coef(model))\nexp(confint(model))</code></pre>"
+    },
+    {
+      "id": "ps5-r3",
+      "type": "multiple-choice",
+      "tags": ["r", "code", "prediction"],
+      "question": "What does predict(model, type = \"response\") return for a logistic regression?",
+      "options": [
+        "Predicted probabilities on the 0 to 1 scale.",
+        "Predicted log odds.",
+        "Odds ratios for the predictors.",
+        "Residuals for each observation."
+      ],
+      "correct": 0,
+      "explanation": "type = \"response\" applies the inverse logit, converting log odds to probabilities.",
+      "detailedExplanation": "<pre><code>predict(model, type = \"response\")\npredict(model, type = \"link\")      # log odds</code></pre>"
+    },
+    {
+      "id": "ps5-r4",
+      "type": "multiple-choice",
+      "tags": ["r", "code", "prediction"],
+      "question": "What scale does predict(model) use by default for a logistic regression?",
+      "options": [
+        "The log-odds (link) scale.",
+        "The probability scale.",
+        "The odds scale.",
+        "The percentage scale."
+      ],
+      "correct": 0,
+      "explanation": "The default type is \"link\", so predictions are on the log-odds scale.",
+      "detailedExplanation": "<p>Use <code>type = \"response\"</code> to obtain probabilities.</p>"
+    },
+    {
+      "id": "ps5-r5",
+      "type": "multiple-choice",
+      "tags": ["r", "code", "categorical"],
+      "question": "Which command makes Photons the reference category for treatment?",
+      "options": [
+        "relevel(factor(treatment), ref = \"Photons\")",
+        "factor(treatment, ref = \"Photons\")",
+        "relevel(treatment, ref = 1)",
+        "levels(treatment) <- \"Photons\""
+      ],
+      "correct": 0,
+      "explanation": "relevel() changes the reference level of a factor; the ref argument names the desired reference category.",
+      "detailedExplanation": "<pre><code>treatment &lt;- relevel(factor(treatment), ref = \"Photons\")</code></pre>"
+    },
+    {
+      "id": "ps5-r6",
+      "type": "multiple-choice",
+      "tags": ["r", "code", "confidence-interval"],
+      "question": "On what scale does confint(model) return intervals for a logistic regression?",
+      "options": [
+        "The log-odds scale.",
+        "The odds ratio scale.",
+        "The probability scale.",
+        "The risk difference scale."
+      ],
+      "correct": 0,
+      "explanation": "confint() uses the model's coefficient scale, which is log odds for logistic regression.",
+      "detailedExplanation": "<p>Exponentiate the limits to obtain intervals for odds ratios: <code>exp(confint(model))</code>.</p>"
+    },
+    {
+      "id": "ps5-r7",
+      "type": "multiple-choice",
+      "tags": ["r", "code", "odds-ratio"],
+      "question": "Which command gives 95% confidence intervals for odds ratios from a logistic model?",
+      "options": [
+        "exp(confint(model))",
+        "confint(exp(model))",
+        "exp(coef(model))",
+        "confint(model)"
+      ],
+      "correct": 0,
+      "explanation": "First obtain intervals on the log-odds scale with confint(), then exponentiate both limits.",
+      "detailedExplanation": "<pre><code>exp(confint(model))</code></pre>"
+    },
+    {
+      "id": "ps5-r8",
+      "type": "multiple-choice",
+      "tags": ["r", "code", "chi-squared"],
+      "question": "Which command tests whether treatment and death are associated in a 2x2 table?",
+      "options": [
+        "chisq.test(table(treatment, death))",
+        "chisq.test(treatment, death)",
+        "table(chisq.test(treatment, death))",
+        "t.test(table(treatment, death))"
+      ],
+      "correct": 0,
+      "explanation": "The chi-squared test requires a contingency table, so create it with table() first.",
+      "detailedExplanation": "<pre><code>tab &lt;- table(treatment, death)\nchisq.test(tab)</code></pre>"
+    },
+    {
+      "id": "ps5-r9",
+      "type": "multiple-choice",
+      "tags": ["r", "code", "logistic-regression", "confounding"],
+      "question": "Which model estimates the treatment odds ratio while adjusting for cancer site?",
+      "options": [
+        "glm(death ~ treatment + site, family = binomial, data = neutron)",
+        "glm(death ~ treatment, family = binomial, data = neutron)",
+        "glm(death ~ site, family = binomial, data = neutron)",
+        "lm(death ~ treatment + site, data = neutron)"
+      ],
+      "correct": 0,
+      "explanation": "Including site as a covariate adjusts the treatment estimate for cancer site.",
+      "detailedExplanation": "<p>Adjustment means estimating the treatment coefficient while holding site constant, which is what adding site to the model does.</p>"
+    }
+  ]
+}

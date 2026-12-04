@@ -1,0 +1,266 @@
+{
+  "chapterTitle": "Part A: Consolidating Concepts",
+  "chapterDescription": "Multiple linear regression concepts from Problem Set 3, with R commands for adjustment, interactions, and transformations.",
+  "problems": [
+    {
+      "id": "ps3-a1",
+      "type": "multiple-choice",
+      "tags": ["statistics", "multiple-regression"],
+      "question": "Which regression model tests the null hypothesis that there is no association between BMI and age after controlling for gender?",
+      "options": [
+        "BMI = β0 + β1 × age × gender",
+        "BMI = β0 + β1 × age + gender",
+        "BMI = β0 + β1 × age + β2 × gender",
+        "BMI = β0 + β1 × age + β2 × gender + β3 × gender × age"
+      ],
+      "correct": 2,
+      "explanation": "The adjusted main-effects model includes age and gender as separate terms, with a separate coefficient for each.",
+      "detailedExplanation": "<p>Option a is not a complete model, and option b gives gender no coefficient. Option d adds an interaction, which answers a different question about whether the age effect differs by gender.</p>"
+    },
+    {
+      "id": "ps3-a2",
+      "type": "multiple-choice",
+      "tags": ["statistics", "multiple-regression"],
+      "question": "A model gives Intercept = 21.43 (95% CI 21.17 to 21.74), Age = 0.14 (95% CI 0.13 to 0.14), and Gender Male = 0.037 (95% CI −0.23 to 0.31). Which statement is correct?",
+      "options": [
+        "After controlling for age, there is statistical evidence of an association between gender and BMI.",
+        "There is no relationship between BMI and age after adjusting for gender.",
+        "For women, an increase of age by 1 year is associated with an increase in BMI of 0.14.",
+        "There is evidence that the relationship between BMI and age differs for men and women."
+      ],
+      "correct": 2,
+      "explanation": "Women are the reference group, so the age coefficient of 0.14 is the estimated BMI increase per additional year among women.",
+      "detailedExplanation": "<p>The male coefficient confidence interval includes zero, so there is no clear evidence of a gender difference. The age interval excludes zero. No interaction was fitted, so the data do not directly show a different age slope by sex.</p>"
+    },
+    {
+      "id": "ps3-a3",
+      "type": "multiple-choice",
+      "tags": ["statistics", "multiple-regression", "prediction"],
+      "question": "Using Intercept = 21.43, Age = 0.14, and Gender Male = 0.037, what BMI is predicted for a 45-year-old woman?",
+      "options": ["23.13", "22.79", "27.77", "27.73"],
+      "correct": 3,
+      "explanation": "For a woman the male term is zero, so the prediction is 21.43 + 0.14 × 45 = 27.73.",
+      "detailedExplanation": "<p>21.43 + (0.14 × 45) = 21.43 + 6.30 = <strong>27.73</strong>. A man of the same age would have an additional 0.037.</p>"
+    },
+    {
+      "id": "ps3-a4",
+      "type": "multiple-choice",
+      "tags": ["statistics", "correlation"],
+      "question": "If the correlation coefficient is 0.8, what percentage of variation in the response variable is explained by the explanatory variable?",
+      "options": ["2%", "80%", "64%", "20%"],
+      "correct": 2,
+      "explanation": "The coefficient of determination is R² = 0.8² = 0.64, so 64% of the variation is explained.",
+      "detailedExplanation": "<p>R² is the square of the correlation coefficient in a simple linear regression. Squaring 0.8 gives <strong>0.64</strong>, or 64%.</p>"
+    },
+    {
+      "id": "ps3-a5",
+      "type": "multiple-choice",
+      "tags": ["statistics", "interaction"],
+      "question": "When is it appropriate to include an interaction term in a regression model?",
+      "options": [
+        "When an independent variable has a different effect on the outcome depending on the values of another independent variable.",
+        "When an independent variable influences both the dependent variable and another independent variable.",
+        "Both of the above.",
+        "Neither of the above."
+      ],
+      "correct": 0,
+      "explanation": "An interaction represents effect modification: the association of one exposure with the outcome depends on the level of another variable.",
+      "detailedExplanation": "<p>The situation in option b describes confounding, which is handled by adjusting for the confounding variable, not by adding an interaction term.</p>"
+    },
+    {
+      "id": "ps3-a6",
+      "type": "multiple-choice",
+      "tags": ["statistics", "interaction"],
+      "question": "In a trial of drug dose and blood pressure in men and women, when might you fit an interaction between gender and dose?",
+      "options": [
+        "If there is no difference in blood pressure across doses by gender.",
+        "If there is a constant difference in blood pressure across doses by gender.",
+        "If the effect of dose on blood pressure depends on gender.",
+        "Not enough information."
+      ],
+      "correct": 2,
+      "explanation": "An interaction is appropriate when the dose effect differs between men and women, which is effect modification.",
+      "detailedExplanation": "<p>A constant difference across doses is a main effect of gender. An interaction allows the dose slope itself to differ by gender.</p>"
+    },
+    {
+      "id": "ps3-a7",
+      "type": "multiple-choice",
+      "tags": ["statistics", "interaction"],
+      "question": "Which regression equation represents blood pressure by drug dose and gender, assuming an interaction between dose and gender?",
+      "options": [
+        "blood pressure = β0 + β1 × dose + β2 × sex + β3 × dose × sex",
+        "blood pressure = β0 + β1 × dose + β2 × sex",
+        "blood pressure = β0 + β1 × dose × sex",
+        "blood pressure = β1 × dose + β2 × sex + β3 × dose × sex"
+      ],
+      "correct": 0,
+      "explanation": "An interaction model includes the intercept, both main effects, and the product term.",
+      "detailedExplanation": "<p>β3 is the interaction coefficient. It measures how much the dose effect changes when sex changes from the reference group to the other group.</p>"
+    },
+    {
+      "id": "ps3-a8",
+      "type": "multiple-choice",
+      "tags": ["statistics", "transformation"],
+      "question": "Which violation of linear regression assumptions could be addressed by a logarithmic transformation of one or more variables?",
+      "options": [
+        "Unequal standard deviations.",
+        "Positively skewed distribution.",
+        "Non-linear relationship between outcome and exposure.",
+        "All of the above."
+      ],
+      "correct": 3,
+      "explanation": "A log transformation can reduce right skew, stabilise variance, and linearise some non-linear relationships.",
+      "detailedExplanation": "<p>Logarithms compress large values, which often makes a positively skewed variable more symmetric and can make a curved relationship closer to linear on the log scale.</p>"
+    },
+    {
+      "id": "ps3-a9",
+      "type": "multiple-choice",
+      "tags": ["statistics", "model-building"],
+      "question": "How should exposure variables be chosen when building a regression model?",
+      "options": [
+        "As many as possible to best explain the relationship.",
+        "By reviewing the literature and using external knowledge.",
+        "Based on statistical significance.",
+        "By stepwise regression."
+      ],
+      "correct": 1,
+      "explanation": "Exposure and confounder selection should be driven by subject-matter knowledge and prior evidence, not only by automated statistical criteria.",
+      "detailedExplanation": "<p>Including many variables can introduce overfitting and collinearity, while selecting only significant variables can bias estimates. External knowledge helps identify the relevant causal structure.</p>"
+    },
+    {
+      "id": "ps3-r1",
+      "type": "multiple-choice",
+      "tags": ["r", "code", "multiple-regression"],
+      "question": "What does lm(bmi ~ age + gender, data = df) estimate?",
+      "options": [
+        "The effect of age on BMI adjusted for gender, and the effect of gender adjusted for age.",
+        "The interaction between age and gender only.",
+        "The effect of BMI on age and gender.",
+        "A model with no intercept."
+      ],
+      "correct": 0,
+      "explanation": "Each term is estimated while holding the other term constant, which is the meaning of adjustment in a multiple regression.",
+      "detailedExplanation": "<pre><code>model &lt;- lm(bmi ~ age + gender, data = df)\nsummary(model)</code></pre>"
+    },
+    {
+      "id": "ps3-r2",
+      "type": "multiple-choice",
+      "tags": ["r", "code", "interaction"],
+      "question": "Which formula includes an interaction between age and sex?",
+      "options": [
+        "bmi ~ age * sex",
+        "bmi ~ age + sex",
+        "bmi ~ age - sex",
+        "bmi ~ sex"
+      ],
+      "correct": 0,
+      "explanation": "The * operator expands to main effects plus the interaction between the two variables.",
+      "detailedExplanation": "<p><code>age * sex</code> is equivalent to <code>age + sex + age:sex</code>.</p>"
+    },
+    {
+      "id": "ps3-r3",
+      "type": "multiple-choice",
+      "tags": ["r", "code", "interaction"],
+      "question": "What does the : operator specify in a model formula such as bmi ~ age + sex + age:sex?",
+      "options": [
+        "The interaction between age and sex only.",
+        "Both main effects and the interaction.",
+        "A sequence of values from age to sex.",
+        "A random effect."
+      ],
+      "correct": 0,
+      "explanation": "The colon specifies only the product interaction term; main effects must be included separately.",
+      "detailedExplanation": "<p>Use <code>age:sex</code> when you want only the interaction, and <code>age*sex</code> when you want main effects plus the interaction.</p>"
+    },
+    {
+      "id": "ps3-r4",
+      "type": "multiple-choice",
+      "tags": ["r", "code", "model-comparison"],
+      "question": "Which command compares two nested regression models with a partial F-test?",
+      "options": [
+        "anova(model_small, model_large)",
+        "summary(model_small, model_large)",
+        "confint(model_small, model_large)",
+        "predict(model_small, model_large)"
+      ],
+      "correct": 0,
+      "explanation": "anova() compares nested models and tests whether the additional terms in the larger model improve fit.",
+      "detailedExplanation": "<pre><code>anova(model_small, model_large)</code></pre><p>The models must be nested, meaning the smaller model's terms are a subset of the larger model's terms.</p>"
+    },
+    {
+      "id": "ps3-r5",
+      "type": "multiple-choice",
+      "tags": ["r", "code", "transformation"],
+      "question": "Which command fits a linear regression of log-transformed height on age?",
+      "options": [
+        "lm(log(height) ~ age, data = df)",
+        "lm(height ~ log(age), data = df)",
+        "log(lm(height ~ age, data = df))",
+        "lm(height + log(age), data = df)"
+      ],
+      "correct": 0,
+      "explanation": "Wrapping the outcome in log() inside the formula transforms the outcome; the model is then linear in age on the log-height scale.",
+      "detailedExplanation": "<pre><code>lm(log(height) ~ age, data = df)</code></pre><p>This can help with right-skewed positive outcomes and non-linear associations.</p>"
+    },
+    {
+      "id": "ps3-r6",
+      "type": "multiple-choice",
+      "tags": ["r", "code", "categorical"],
+      "question": "What does relevel(df$gender, ref = \"Female\") do?",
+      "options": [
+        "Makes Female the reference category for gender.",
+        "Removes Female observations.",
+        "Converts gender to a numeric variable.",
+        "Renames all levels to Female."
+      ],
+      "correct": 0,
+      "explanation": "relevel() changes the reference level of a factor, which changes the interpretation of the other level's coefficient.",
+      "detailedExplanation": "<pre><code>df$gender &lt;- relevel(df$gender, ref = \"Female\")\nlm(bmi ~ age + gender, data = df)</code></pre>"
+    },
+    {
+      "id": "ps3-r7",
+      "type": "multiple-choice",
+      "tags": ["r", "code", "confidence-interval"],
+      "question": "What does confint(model) return for a linear regression?",
+      "options": [
+        "95% confidence intervals for each regression coefficient.",
+        "The residuals for each observation.",
+        "The predicted values for each observation.",
+        "The R-squared of the model."
+      ],
+      "correct": 0,
+      "explanation": "confint() returns parameter confidence intervals, 95% by default.",
+      "detailedExplanation": "<pre><code>confint(model)\nconfint(model, level = 0.90)</code></pre>"
+    },
+    {
+      "id": "ps3-r8",
+      "type": "multiple-choice",
+      "tags": ["r", "code", "categorical"],
+      "question": "Which command creates a categorical variable with intervals 0 to 120, 120 to 130, and 130 or more?",
+      "options": [
+        "cut(x, breaks = c(0, 120, 130, Inf))",
+        "cut(x, breaks = c(0, 120, 130))",
+        "factor(x, levels = c(0, 120, 130))",
+        "relevel(x, ref = 120)"
+      ],
+      "correct": 0,
+      "explanation": "Including Inf as the final break ensures that values at or above 130 are included.",
+      "detailedExplanation": "<p>A call without Inf may leave the largest values as missing because they fall outside the breaks. Use <code>include.lowest = TRUE</code> if the first value can equal the lowest break.</p>"
+    },
+    {
+      "id": "ps3-r9",
+      "type": "multiple-choice",
+      "tags": ["r", "code", "prediction"],
+      "question": "Which command gives the predicted BMI for a 45-year-old woman from a fitted model?",
+      "options": [
+        "predict(model, newdata = data.frame(age = 45, gender = \"Female\"))",
+        "coef(model, newdata = data.frame(age = 45, gender = \"Female\"))",
+        "resid(model, newdata = data.frame(age = 45, gender = \"Female\"))",
+        "anova(model, newdata = data.frame(age = 45, gender = \"Female\"))"
+      ],
+      "correct": 0,
+      "explanation": "predict() evaluates the fitted model at the values supplied in newdata.",
+      "detailedExplanation": "<p>The newdata data frame must use the same variable names and factor levels as the variables used to fit the model.</p>"
+    }
+  ]
+}

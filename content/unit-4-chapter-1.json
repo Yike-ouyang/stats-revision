@@ -1,0 +1,273 @@
+{
+  "chapterTitle": "Part A: Consolidating Concepts",
+  "chapterDescription": "Binary outcomes, risks, and proportions from Problem Set 4, with R commands for contingency tables and exact tests.",
+  "problems": [
+    {
+      "id": "ps4-a1",
+      "type": "multiple-choice",
+      "tags": ["statistics", "probability"],
+      "question": "Which statement is true if and only if events A and B are independent?",
+      "options": [
+        "P(A and B) = P(A) × P(B|A)",
+        "P(A and B) = P(A) × P(B)",
+        "P(A and B) = P(A) + P(B)",
+        "P(B|A) = P(B) × P(A|B) / P(A)"
+      ],
+      "correct": 1,
+      "explanation": "Independence means the joint probability is the product of the marginal probabilities.",
+      "detailedExplanation": "<p>P(A and B) = P(A) × P(B|A) is the multiplication rule and holds generally. Only when P(B|A) = P(B) does it reduce to P(A) × P(B), which is the independence condition.</p>"
+    },
+    {
+      "id": "ps4-a2",
+      "type": "multiple-choice",
+      "tags": ["statistics", "odds-ratio", "risk-ratio"],
+      "question": "Which statement describes the relationship between odds ratios and risk ratios?",
+      "options": [
+        "Odds ratios can be used to approximate risk ratios when the data come from a randomised controlled trial.",
+        "Odds ratios can be used to approximate risk ratios when the data come from a case-control study.",
+        "If an odds ratio is statistically significant at p < 0.05, the risk ratio will also be significant at p < 0.05.",
+        "If the risk ratio is less than 1, the odds ratio is also less than 1.",
+        "The risk ratio will always be more extreme than the odds ratio."
+      ],
+      "correct": 3,
+      "explanation": "Risk ratios and odds ratios lie on the same side of 1: if one is below 1, so is the other.",
+      "detailedExplanation": "<p>Odds ratios approximate risk ratios when the outcome is rare, not simply because the study is a trial or case-control study. Significance does not automatically transfer between measures. It is the odds ratio that is more extreme than the risk ratio, not the other way round.</p>"
+    },
+    {
+      "id": "ps4-a3",
+      "type": "multiple-choice",
+      "tags": ["statistics", "proportions"],
+      "question": "Which statement is false about proportions from a sample?",
+      "options": [
+        "They estimate the probability or risk of an event in the population.",
+        "Their sampling distribution is described by the binomial distribution.",
+        "The sample proportion is p = d/n × h, where d is the number who experience the event and h is the number who do not.",
+        "None of the above."
+      ],
+      "correct": 2,
+      "explanation": "A sample proportion is p = d/n; the formula in option c is incorrect.",
+      "detailedExplanation": "<p>If d people experience the event out of n people, the proportion is simply d/n. The number who do not experience the event is n - d and does not multiply the proportion.</p>"
+    },
+    {
+      "id": "ps4-a4",
+      "type": "multiple-choice",
+      "tags": ["statistics", "proportions", "standard-error"],
+      "question": "For a given sample size n, when is the standard error of the sample proportion largest?",
+      "options": [
+        "When the probability of success π = 0.5.",
+        "When the probability of success π = 0 or 1.",
+        "It depends on the population standard deviation of the observed number of events.",
+        "When the probability of success π = 0.33."
+      ],
+      "correct": 0,
+      "explanation": "The standard error is sqrt(π(1 − π)/n), which is maximised when π = 0.5.",
+      "detailedExplanation": "<p>π(1 − π) equals 0.25 at π = 0.5 and falls toward 0 as π approaches 0 or 1, so the standard error is largest at 0.5.</p>"
+    },
+    {
+      "id": "ps4-a5",
+      "type": "multiple-choice",
+      "tags": ["statistics", "odds-ratio"],
+      "question": "In the trial table, treatment has 167 adverse events and 490 without, while control has 150 adverse events and 193 without. What is the odds ratio of adverse events in the treatment group versus the control group?",
+      "options": ["3.057", "0.327", "0.439", "0.183"],
+      "correct": 2,
+      "explanation": "OR = (167/490) / (150/193) = 0.341 / 0.777, which is about 0.439.",
+      "detailedExplanation": "<p>Odds of an adverse event in the treatment group = 167/490 = 0.341. Odds in the control group = 150/193 = 0.777. The ratio is <strong>0.439</strong>.</p>"
+    },
+    {
+      "id": "ps4-a6",
+      "type": "multiple-choice",
+      "tags": ["statistics", "risk-ratio"],
+      "question": "What is the formula for relative risk?",
+      "options": [
+        "p1 − p0",
+        "p1 / p0",
+        "(p1/d1) − (p0/d0)",
+        "None of the above"
+      ],
+      "correct": 1,
+      "explanation": "Relative risk is the risk in the exposed group divided by the risk in the unexposed group.",
+      "detailedExplanation": "<p>p1 − p0 is the risk difference. The relative risk compares the two risks multiplicatively.</p>"
+    },
+    {
+      "id": "ps4-a7",
+      "type": "multiple-choice",
+      "tags": ["statistics", "rare-events"],
+      "question": "Which measure of effect is most appropriate for a statistical test when the sample is small and only three or four cases are expected?",
+      "options": [
+        "Risk difference",
+        "Risk ratio",
+        "Odds ratio",
+        "None of the above"
+      ],
+      "correct": 2,
+      "explanation": "With very few events, the odds ratio is the usual effect measure and is estimated with exact methods such as Fisher's test.",
+      "detailedExplanation": "<p>Small expected counts make the chi-squared approximation unreliable. The odds ratio remains estimable and is closely related to the results of exact tests for 2x2 tables.</p>"
+    },
+    {
+      "id": "ps4-a8",
+      "type": "multiple-choice",
+      "tags": ["statistics", "risk-ratio"],
+      "question": "What does a risk ratio equal to 1 imply?",
+      "options": [
+        "The risk of disease is the same in the exposed and unexposed groups.",
+        "The risk of disease is approximately the same across groups in a case-control study.",
+        "The risk is constant across time in a population.",
+        "An event is unlikely to happen in any given individual."
+      ],
+      "correct": 0,
+      "explanation": "A risk ratio of 1 means the risk in the exposed group equals the risk in the unexposed group.",
+      "detailedExplanation": "<p>Risk ratio = risk exposed / risk unexposed. A value of 1 indicates no difference in risk between the groups being compared.</p>"
+    },
+    {
+      "id": "ps4-a9",
+      "type": "multiple-choice",
+      "tags": ["statistics", "contingency-tables"],
+      "question": "Which statement about contingency tables is correct?",
+      "options": [
+        "They are useful because they can clearly display a continuous outcome with a categorical exposure.",
+        "They can help establish whether there is an association between exposure and outcome across categories, including after controlling for additional variables through stratification.",
+        "They typically display exposure groups in columns and outcome groups in rows.",
+        "A chi-squared test can be used as long as the overall total in the table is 20 or greater.",
+        "None of the above."
+      ],
+      "correct": 1,
+      "explanation": "Contingency tables summarise categorical variables and can show association, including within strata of a third variable.",
+      "detailedExplanation": "<p>Contingency tables are for categorical variables, not continuous outcomes. There is no universal row and column convention. The chi-squared test depends on expected cell counts, not simply on the overall total.</p>"
+    },
+    {
+      "id": "ps4-r1",
+      "type": "multiple-choice",
+      "tags": ["r", "code", "contingency-table"],
+      "question": "Which command creates a 2x2 table of treatment group and death within one year?",
+      "options": [
+        "table(neutron$treatment, neutron$death1year)",
+        "prop.table(neutron$treatment, neutron$death1year)",
+        "chisq.test(neutron$treatment, neutron$death1year)",
+        "table(neutron$death1year)"
+      ],
+      "correct": 0,
+      "explanation": "table() cross-tabulates two variables, producing the contingency table used by later tests.",
+      "detailedExplanation": "<pre><code>tab &lt;- table(neutron$treatment, neutron$death1year)\ntab</code></pre>"
+    },
+    {
+      "id": "ps4-r2",
+      "type": "multiple-choice",
+      "tags": ["r", "code", "contingency-table"],
+      "question": "What does prop.table(tab, margin = 1) return?",
+      "options": [
+        "Row proportions, so each row sums to 1.",
+        "Column proportions, so each column sums to 1.",
+        "The overall proportions, so the whole table sums to 1.",
+        "The expected counts under independence."
+      ],
+      "correct": 0,
+      "explanation": "margin = 1 computes proportions within each row; margin = 2 would compute proportions within each column.",
+      "detailedExplanation": "<pre><code>prop.table(tab, margin = 1)  # row proportions\nprop.table(tab, margin = 2)  # column proportions</code></pre>"
+    },
+    {
+      "id": "ps4-r3",
+      "type": "multiple-choice",
+      "tags": ["r", "code", "chi-squared"],
+      "question": "Which command performs a chi-squared test of independence on a contingency table?",
+      "options": [
+        "chisq.test(tab)",
+        "fisher.test(tab)",
+        "prop.table(tab)",
+        "table(tab)"
+      ],
+      "correct": 0,
+      "explanation": "chisq.test() calculates the chi-squared statistic and p-value for association in a contingency table.",
+      "detailedExplanation": "<pre><code>chisq.test(tab)</code></pre><p>Use fisher.test() instead when expected counts are small.</p>"
+    },
+    {
+      "id": "ps4-r4",
+      "type": "multiple-choice",
+      "tags": ["r", "code", "exact-test"],
+      "question": "Which test is most appropriate when a 2x2 table has several expected cell counts below 5?",
+      "options": [
+        "fisher.test(tab)",
+        "chisq.test(tab)",
+        "prop.test(tab)",
+        "t.test(tab)"
+      ],
+      "correct": 0,
+      "explanation": "Fisher's exact test does not rely on the large-sample chi-squared approximation and is suitable for small expected counts.",
+      "detailedExplanation": "<pre><code>fisher.test(tab)</code></pre><p>The chi-squared approximation can be poor when expected counts are small, which is why exact tests are preferred.</p>"
+    },
+    {
+      "id": "ps4-r5",
+      "type": "multiple-choice",
+      "tags": ["r", "code", "binomial"],
+      "question": "Which command calculates P(X ≤ k) for a binomial distribution with n trials and probability p?",
+      "options": [
+        "pbinom(k, size = n, prob = p)",
+        "dbinom(k, size = n, prob = p)",
+        "qbinom(k, size = n, prob = p)",
+        "rbinom(k, size = n, prob = p)"
+      ],
+      "correct": 0,
+      "explanation": "pbinom() is the binomial cumulative distribution function; dbinom() gives the probability of exactly k.",
+      "detailedExplanation": "<pre><code>pbinom(k, size = n, prob = p)          # P(X &lt;= k)\npbinom(k, size = n, prob = p, lower.tail = FALSE)  # P(X &gt; k)</code></pre>"
+    },
+    {
+      "id": "ps4-r6",
+      "type": "multiple-choice",
+      "tags": ["r", "code", "exact-test"],
+      "question": "Which command conducts an exact binomial test of the null hypothesis that the probability of death is 0.6?",
+      "options": [
+        "binom.test(x, n, p = 0.6)",
+        "pbinom(x, n, p = 0.6)",
+        "chisq.test(x, n, p = 0.6)",
+        "prop.test(x, n, p = 0.6)"
+      ],
+      "correct": 0,
+      "explanation": "binom.test() performs an exact binomial test and returns a confidence interval and p-value.",
+      "detailedExplanation": "<pre><code>binom.test(x = deaths, n = total, p = 0.6)</code></pre><p>prop.test() uses a normal approximation instead of an exact calculation.</p>"
+    },
+    {
+      "id": "ps4-r7",
+      "type": "multiple-choice",
+      "tags": ["r", "code", "logistic-regression"],
+      "question": "Which command fits a logistic regression of death within one year on treatment?",
+      "options": [
+        "glm(death1year ~ treatment, family = binomial, data = neutron)",
+        "lm(death1year ~ treatment, data = neutron)",
+        "glm(death1year ~ treatment, family = poisson, data = neutron)",
+        "t.test(death1year ~ treatment, data = neutron)"
+      ],
+      "correct": 0,
+      "explanation": "A binary outcome is modelled with glm() and family = binomial.",
+      "detailedExplanation": "<pre><code>model &lt;- glm(death1year ~ treatment,\n  family = binomial, data = neutron)\nsummary(model)</code></pre>"
+    },
+    {
+      "id": "ps4-r8",
+      "type": "multiple-choice",
+      "tags": ["r", "code", "logistic-regression"],
+      "question": "How do you obtain odds ratios from a fitted logistic regression model?",
+      "options": [
+        "exp(coef(model))",
+        "coef(model)",
+        "log(coef(model))",
+        "confint(model)"
+      ],
+      "correct": 0,
+      "explanation": "Logistic regression coefficients are on the log-odds scale, so exponentiating them gives odds ratios.",
+      "detailedExplanation": "<pre><code>exp(coef(model))        # odds ratios\nexp(confint(model))     # odds ratio confidence intervals</code></pre>"
+    },
+    {
+      "id": "ps4-r9",
+      "type": "multiple-choice",
+      "tags": ["r", "code", "chi-squared"],
+      "question": "What does chisq.test(tab, correct = TRUE) do?",
+      "options": [
+        "Applies Yates' continuity correction to the chi-squared test.",
+        "Performs Fisher's exact test instead.",
+        "Removes zero cells from the table.",
+        "Calculates row proportions before testing."
+      ],
+      "correct": 0,
+      "explanation": "correct = TRUE requests Yates' continuity correction, which is the default for 2x2 tables in R.",
+      "detailedExplanation": "<p>Yates' correction reduces the chi-squared statistic slightly. Set <code>correct = FALSE</code> to obtain the uncorrected test.</p>"
+    }
+  ]
+}

@@ -1,0 +1,456 @@
+{
+  "chapterTitle": "Part A: Consolidating Concepts",
+  "chapterDescription": "Multiple Cox regression, survival concepts, and maximum likelihood from Problem Set 8, with R commands for model comparison.",
+  "problems": [
+    {
+      "id": "ps8-a1",
+      "type": "multiple-choice",
+      "tags": ["statistics", "survival"],
+      "question": "True or false: survival analysis focuses on modelling rates or time-to-event while assuming that rates are constant.",
+      "options": ["True", "False"],
+      "correct": 1,
+      "explanation": "Survival analysis does not assume constant rates; it allows the risk of the event to vary over time.",
+      "detailedExplanation": "<p>Hazards can rise or fall over follow-up. Cox regression leaves the baseline hazard unspecified, and parametric models allow flexible shapes rather than requiring a constant rate.</p>"
+    },
+    {
+      "id": "ps8-a2",
+      "type": "multiple-choice",
+      "tags": ["statistics", "survival", "hazard"],
+      "question": "What is a hazard function?",
+      "options": [
+        "The instantaneous rate of failure at time t, in events per unit time.",
+        "The accumulation of hazard up to time t.",
+        "The probability of surviving to time t."
+      ],
+      "correct": 0,
+      "explanation": "The hazard function describes the instantaneous risk of the event at a specific time.",
+      "detailedExplanation": "<p>The cumulative hazard is the accumulation of hazard up to time t, and the survival function is the probability of remaining event-free to time t.</p>"
+    },
+    {
+      "id": "ps8-a3",
+      "type": "multiple-choice",
+      "tags": ["statistics", "survival", "cumulative-hazard"],
+      "question": "What is the cumulative hazard?",
+      "options": [
+        "The instantaneous rate of failure at time t.",
+        "The accumulation of hazard up to time t.",
+        "The probability of surviving to time t."
+      ],
+      "correct": 1,
+      "explanation": "The cumulative hazard sums the risk of the event over all times up to and including t.",
+      "detailedExplanation": "<p>It is estimated by the Nelson-Aalen estimator and is related to the survival function through S(t) = exp(−H(t)).</p>"
+    },
+    {
+      "id": "ps8-a4",
+      "type": "multiple-choice",
+      "tags": ["statistics", "survival"],
+      "question": "What is the survival function?",
+      "options": [
+        "The instantaneous rate of failure at time t.",
+        "The accumulation of hazard up to time t.",
+        "The probability of surviving, or avoiding the event, to time t."
+      ],
+      "correct": 2,
+      "explanation": "The survival function gives the probability that the event has not occurred by time t.",
+      "detailedExplanation": "<p>It is estimated by the Kaplan-Meier method and generally decreases over time as events accumulate.</p>"
+    },
+    {
+      "id": "ps8-a5",
+      "type": "multiple-choice",
+      "tags": ["statistics", "survival"],
+      "question": "A cancer researcher asks: what is the probability of surviving at least 3 years, what is the risk of death at 3 years, and how many times greater is the risk of dying in the placebo group than the treatment group? Which methods answer these questions in order?",
+      "options": [
+        "Hazard function, survival function, hazard ratio",
+        "Hazard ratio, survival function, hazard function",
+        "Logistic regression, t-test, log odds",
+        "Cumulative hazard, hazard function, hazard ratio",
+        "Survival function, hazard function, hazard ratio"
+      ],
+      "correct": 4,
+      "explanation": "Survival over a period uses the survival function, instantaneous risk at a time uses the hazard function, and comparing risks between groups uses the hazard ratio.",
+      "detailedExplanation": "<p>The first question is about avoiding the event over 3 years, so it needs the survival function. The second is about risk at exactly 3 years, so it needs the hazard function. The third compares two groups, so it needs a hazard ratio.</p>"
+    },
+    {
+      "id": "ps8-a6",
+      "type": "multi-select",
+      "tags": ["statistics", "survival", "data-requirements"],
+      "question": "Which of the following are requirements for survival data? Select all that apply.",
+      "options": [
+        "An unambiguously defined time origin.",
+        "A death registry to link participants to.",
+        "Data that have survived several rounds of data cleaning.",
+        "A scale for the passage of time.",
+        "Information on death specifically.",
+        "A clearly defined event or failure outcome.",
+        "Any data that an instructor says to use a Cox model on.",
+        "A known time of occurrence of the event."
+      ],
+      "correctIndices": [0, 3, 5, 7],
+      "explanation": "Survival data need a clear start, a time scale, a clearly defined event, and a known event time; the event need not be death.",
+      "detailedExplanation": "<p>Survival analysis models time to any clearly defined event, not only death. A death registry is helpful but not required.</p>"
+    },
+    {
+      "id": "ps8-a7",
+      "type": "multiple-choice",
+      "tags": ["statistics", "survival", "censoring"],
+      "question": "What is censored data?",
+      "options": [
+        "Data containing words that must be changed during cleaning.",
+        "Image data where sensitive parts are covered.",
+        "Sensitive data that must be anonymised before release.",
+        "Data points that are in the study but leave, or reach the end of follow-up, without experiencing the event."
+      ],
+      "correct": 3,
+      "explanation": "Censoring means the event time is not observed because follow-up ended first.",
+      "detailedExplanation": "<p>Right censoring occurs when a participant is still event-free at the end of follow-up or is lost before the event is observed.</p>"
+    },
+    {
+      "id": "ps8-a8",
+      "type": "multiple-choice",
+      "tags": ["statistics", "survival", "censoring"],
+      "question": "In the censoring experiment figure, how many people are censored?",
+      "options": [
+        "10",
+        "3",
+        "Unknown, because censored people are excluded",
+        "6"
+      ],
+      "correct": 3,
+      "explanation": "Six participants exited the study without the failure event, including three who left early and three who were alive at study closure.",
+      "detailedExplanation": "<p>Censoring includes both early exit without the event and reaching study closure without the event.</p>"
+    },
+    {
+      "id": "ps8-a9",
+      "type": "multi-select",
+      "tags": ["statistics", "r", "survival"],
+      "question": "What does the survfit function in R provide? Select all that apply.",
+      "options": [
+        "The survival of the fittest in your dataset.",
+        "A Kaplan-Meier plot when the fitted object is plotted.",
+        "A life table of events and numbers at risk at each event time.",
+        "Nothing useful.",
+        "A Nelson-Aalen plot when the fun argument requests cumulative hazard.",
+        "The hazard function directly."
+      ],
+      "correctIndices": [1, 2, 4],
+      "explanation": "survfit produces a survival fit that can yield Kaplan-Meier and Nelson-Aalen plots and a life table, but not the hazard function directly.",
+      "detailedExplanation": "<p>Hazard function estimation requires other tools, while survfit focuses on the survival curve and related summaries.</p>"
+    },
+    {
+      "id": "ps8-a10",
+      "type": "multiple-choice",
+      "tags": ["statistics", "survival", "log-rank"],
+      "question": "What does the log-rank test do?",
+      "options": [
+        "It ranks the log values of the mean survival of each group.",
+        "It tests the null hypothesis that the hazard ratio is 1 between two groups.",
+        "It identifies non-proportional hazards using a complementary log-log plot.",
+        "It ranks logged variables by importance."
+      ],
+      "correct": 1,
+      "explanation": "The log-rank test compares survival between groups under the null hypothesis of no difference, equivalent to a hazard ratio of 1.",
+      "detailedExplanation": "<p>It is a non-parametric test based on the observed versus expected number of events in each group over time.</p>"
+    },
+    {
+      "id": "ps8-a11",
+      "type": "multi-select",
+      "tags": ["statistics", "survival", "log-rank"],
+      "question": "Which of the following are assumptions of the log-rank test? Select all that apply.",
+      "options": [
+        "There are none because it is non-parametric.",
+        "The data are survival data.",
+        "There is no censored data.",
+        "Censoring is non-informative.",
+        "Censoring is informative.",
+        "Hazards are proportional.",
+        "Hazards are constant."
+      ],
+      "correctIndices": [1, 3, 5],
+      "explanation": "The log-rank test requires survival data, non-informative censoring, and proportional hazards.",
+      "detailedExplanation": "<p>Non-parametric does not mean assumption-free. Censoring is allowed, but it must not depend on the event risk. Hazards need not be constant, only proportional.</p>"
+    },
+    {
+      "id": "ps8-a12",
+      "type": "multi-select",
+      "tags": ["statistics", "survival", "proportional-hazards"],
+      "question": "How can you check the assumption of proportional hazards? Select all that apply.",
+      "options": [
+        "You do not check it and hope it is true.",
+        "Plot a Kaplan-Meier or Nelson-Aalen curve and check whether the lines are parallel.",
+        "Plot a complementary log-log plot and check whether the lines are parallel.",
+        "Perform a log-rank test and use p < 0.05 to reject proportional hazards.",
+        "Inspect smoothed, scaled Schoenfeld residuals after fitting a Cox model."
+      ],
+      "correctIndices": [2, 4],
+      "explanation": "Complementary log-log plots and smoothed scaled Schoenfeld residuals are appropriate checks for proportional hazards.",
+      "detailedExplanation": "<p>Kaplan-Meier curves are descriptive, and the log-rank test compares survival rather than testing proportional hazards.</p>"
+    },
+    {
+      "id": "ps8-a13",
+      "type": "multiple-choice",
+      "tags": ["statistics", "survival", "hazard-ratio"],
+      "question": "How do you obtain a hazard ratio?",
+      "options": [
+        "Calculate the hazard rate with the muhaz package for each group and divide one by the other.",
+        "Run a Cox regression and look at the variable coefficients.",
+        "Run a Cox regression and take the exponential of the variable coefficients."
+      ],
+      "correct": 2,
+      "explanation": "Cox regression coefficients are log hazard ratios, so exponentiating them gives the hazard ratio.",
+      "detailedExplanation": "<p>The raw coefficient tells you the change in log hazard; exp(coefficient) puts it on the hazard ratio scale.</p>"
+    },
+    {
+      "id": "ps8-a14",
+      "type": "multiple-choice",
+      "tags": ["statistics", "survival", "hazard-ratio"],
+      "question": "A Cox model for survival after brain cancer diagnosis includes sex and gives an exponentiated coefficient of 1.5. Men are coded 0 and women 1. What does this mean?",
+      "options": [
+        "Women have 1.5 times higher all-cause mortality than men.",
+        "The mortality hazard for women is 1.5 times higher than for men after developing brain cancer.",
+        "There is not enough information without the intercept.",
+        "Women live 1.5 times as long as men."
+      ],
+      "correct": 1,
+      "explanation": "The exponentiated coefficient is a hazard ratio: the hazard of death from brain cancer is 1.5 times higher for women than for men.",
+      "detailedExplanation": "<p>Cox regression does not estimate an intercept. The hazard ratio compares the instantaneous risk of the event at each time, not the length of survival.</p>"
+    },
+    {
+      "id": "ps8-a15",
+      "type": "multiple-choice",
+      "tags": ["statistics", "survival", "cox-regression"],
+      "question": "True or false: Cox models only work with binary or categorical predictors.",
+      "options": [
+        "True, because you need categories to create separate hazard curves.",
+        "False, you can use continuous or categorical predictors."
+      ],
+      "correct": 1,
+      "explanation": "Cox models accept continuous and categorical predictors, just like other regression models.",
+      "detailedExplanation": "<p>A hazard ratio for a continuous variable describes the change in hazard per one-unit increase in that variable.</p>"
+    },
+    {
+      "id": "ps8-a16",
+      "type": "multiple-choice",
+      "tags": ["statistics", "survival", "proportional-hazards"],
+      "question": "How do you check for proportional hazards in a multiple Cox regression?",
+      "options": [
+        "Make a smoothed scaled Schoenfeld residuals plot for each variable, for example with cox.zph().",
+        "Generate a complementary log-log plot and check whether the lines cross.",
+        "Do not check it and hope no one asks.",
+        "Include an interaction with log(time) and use its significance as a test."
+      ],
+      "correct": 0,
+      "explanation": "cox.zph() and smoothed scaled Schoenfeld residuals assess proportional hazards for each covariate in a multiple Cox model.",
+      "detailedExplanation": "<p>Complementary log-log plots are mainly useful for a single categorical covariate, and naively adding log(time) is not a recommended test.</p>"
+    },
+    {
+      "id": "ps8-a17",
+      "type": "multi-select",
+      "tags": ["statistics", "survival", "time-splitting"],
+      "question": "Why should you use time splitting in survival analysis? Select all that apply.",
+      "options": [
+        "You should not; time splitting is only for Poisson regression.",
+        "You are interested in the effects of an exposure at different time points.",
+        "You want to model 1-year survival but have 20 years of data.",
+        "The proportional hazards assumption is violated."
+      ],
+      "correctIndices": [1, 3],
+      "explanation": "Time splitting lets exposure effects vary over time and can address non-proportional hazards.",
+      "detailedExplanation": "<p>It is used in both Poisson and Cox models. If the proportional hazards assumption fails, allowing effects to vary across follow-up periods can help.</p>"
+    },
+    {
+      "id": "ps8-a18",
+      "type": "multiple-choice",
+      "tags": ["statistics", "likelihood"],
+      "question": "What is a likelihood function?",
+      "options": [
+        "A party that is probably going to happen in your neighbourhood.",
+        "A function that determines which variables should be included in a model.",
+        "A function that describes the probability of observing your data given a value for the model parameter.",
+        "A function that describes the probability of observing your parameters given the data."
+      ],
+      "correct": 2,
+      "explanation": "The likelihood is the probability of the observed data as a function of the parameter values.",
+      "detailedExplanation": "<p>Maximum likelihood chooses the parameter value that makes the observed data most probable. The reverse statement describes a Bayesian posterior, not the likelihood.</p>"
+    },
+    {
+      "id": "ps8-a19",
+      "type": "multiple-choice",
+      "tags": ["statistics", "likelihood"],
+      "question": "What is the maximum likelihood estimate (MLE)?",
+      "options": [
+        "The parameter value that maximises the likelihood of the observed data.",
+        "The subset of the data that makes the hypothesised parameter most likely.",
+        "The opposite of the ordinary least squares estimate.",
+        "A setting that tells the algorithm how many guesses to try."
+      ],
+      "correct": 0,
+      "explanation": "The MLE is the parameter value under which the observed data are most likely.",
+      "detailedExplanation": "<p>For linear regression with normal errors, the MLE equals the ordinary least squares estimate.</p>"
+    },
+    {
+      "id": "ps8-a20",
+      "type": "multiple-choice",
+      "tags": ["statistics", "likelihood"],
+      "question": "Why do the two likelihood distributions look different?",
+      "options": [
+        "They come from different experiments.",
+        "One uses Newton's method and the other uses gradient descent.",
+        "They have different sample sizes.",
+        "They use different likelihood functions, one strict and one relaxed."
+      ],
+      "correct": 2,
+      "explanation": "A larger sample size produces a narrower likelihood distribution, reflecting greater precision.",
+      "detailedExplanation": "<p>With more observations, values far from the sample estimate become less plausible, so the likelihood curve becomes more concentrated.</p>"
+    },
+    {
+      "id": "ps8-a21",
+      "type": "multi-select",
+      "tags": ["statistics", "likelihood-ratio-test"],
+      "question": "What is the likelihood ratio test used for? Select all that apply.",
+      "options": [
+        "Hypothesis testing.",
+        "Determining whether a result is a false negative.",
+        "Making confidence intervals.",
+        "Variable selection for regression models."
+      ],
+      "correctIndices": [0, 3],
+      "explanation": "The likelihood ratio test is used for hypothesis testing and for comparing nested regression models.",
+      "detailedExplanation": "<p>Confidence intervals can be derived from the likelihood, but that does not use the likelihood ratio test itself.</p>"
+    },
+    {
+      "id": "ps8-r1",
+      "type": "multiple-choice",
+      "tags": ["r", "code", "cox-regression"],
+      "question": "Which command fits a multiple Cox model for treatment adjusted for cancer site?",
+      "options": [
+        "coxph(Surv(time, status) ~ treatment + site, data = df)",
+        "coxph(Surv(time, status) ~ treatment, data = df)",
+        "survfit(Surv(time, status) ~ treatment + site, data = df)",
+        "glm(time ~ treatment + site, family = poisson, data = df)"
+      ],
+      "correct": 0,
+      "explanation": "Adding site as a covariate estimates the treatment hazard ratio while adjusting for site.",
+      "detailedExplanation": "<pre><code>coxph(Surv(time, status) ~ treatment + site, data = df)</code></pre>"
+    },
+    {
+      "id": "ps8-r2",
+      "type": "multiple-choice",
+      "tags": ["r", "code", "stratification"],
+      "question": "Which command adjusts for cancer site with a separate baseline hazard for each site?",
+      "options": [
+        "coxph(Surv(time, status) ~ treatment + strata(site), data = df)",
+        "coxph(Surv(time, status) ~ treatment * site, data = df)",
+        "coxph(Surv(time, status) ~ treatment, data = df)",
+        "survdiff(Surv(time, status) ~ treatment + site, data = df)"
+      ],
+      "correct": 0,
+      "explanation": "strata(site) allows a different baseline hazard in each site without estimating site-specific hazard ratios.",
+      "detailedExplanation": "<p>This is useful when site is a nuisance variable and proportional hazards across sites is not plausible.</p>"
+    },
+    {
+      "id": "ps8-r3",
+      "type": "multiple-choice",
+      "tags": ["r", "code", "model-comparison"],
+      "question": "Which command compares two nested Cox models with a likelihood ratio test?",
+      "options": [
+        "anova(model_reduced, model_full)",
+        "summary(model_reduced, model_full)",
+        "confint(model_reduced, model_full)",
+        "cox.zph(model_reduced, model_full)"
+      ],
+      "correct": 0,
+      "explanation": "anova() performs a likelihood ratio test for nested Cox models.",
+      "detailedExplanation": "<pre><code>anova(model_reduced, model_full)</code></pre>"
+    },
+    {
+      "id": "ps8-r4",
+      "type": "multiple-choice",
+      "tags": ["r", "code", "proportional-hazards"],
+      "question": "Which command checks proportional hazards for each variable in a multiple Cox model?",
+      "options": [
+        "cox.zph(model)",
+        "coxph(model)",
+        "survfit(model)",
+        "logLik(model)"
+      ],
+      "correct": 0,
+      "explanation": "cox.zph() returns tests and plots based on scaled Schoenfeld residuals for each covariate.",
+      "detailedExplanation": "<pre><code>cox.zph(model)\nplot(cox.zph(model))</code></pre>"
+    },
+    {
+      "id": "ps8-r5",
+      "type": "multiple-choice",
+      "tags": ["r", "code", "likelihood"],
+      "question": "Which command extracts the maximised log-likelihood from a fitted model?",
+      "options": [
+        "logLik(model)",
+        "coef(model)",
+        "confint(model)",
+        "resid(model)"
+      ],
+      "correct": 0,
+      "explanation": "logLik() returns the log-likelihood at the fitted parameter values, along with the degrees of freedom.",
+      "detailedExplanation": "<pre><code>logLik(model)</code></pre><p>It is used to construct likelihood ratio tests and information criteria.</p>"
+    },
+    {
+      "id": "ps8-r6",
+      "type": "multiple-choice",
+      "tags": ["r", "code", "likelihood-ratio-test"],
+      "question": "Which command calculates the p-value for a likelihood ratio test statistic of 6.2 on 2 degrees of freedom?",
+      "options": [
+        "pchisq(6.2, df = 2, lower.tail = FALSE)",
+        "pchisq(6.2, df = 2, lower.tail = TRUE)",
+        "qchisq(6.2, df = 2, lower.tail = FALSE)",
+        "pnorm(6.2, df = 2, lower.tail = FALSE)"
+      ],
+      "correct": 0,
+      "explanation": "The likelihood ratio statistic follows a chi-squared distribution, and the p-value is the upper tail.",
+      "detailedExplanation": "<pre><code>pchisq(6.2, df = 2, lower.tail = FALSE)</code></pre>"
+    },
+    {
+      "id": "ps8-r7",
+      "type": "multiple-choice",
+      "tags": ["r", "code", "logistic-regression"],
+      "question": "Which command fits a logistic regression for a binary outcome?",
+      "options": [
+        "glm(y ~ x, family = binomial, data = df)",
+        "glm(y ~ x, family = poisson, data = df)",
+        "lm(y ~ x, data = df)",
+        "coxph(Surv(y, x) ~ 1, data = df)"
+      ],
+      "correct": 0,
+      "explanation": "Logistic regression uses glm() with a binomial family.",
+      "detailedExplanation": "<pre><code>glm(y ~ x, family = binomial, data = df)</code></pre>"
+    },
+    {
+      "id": "ps8-r8",
+      "type": "multiple-choice",
+      "tags": ["r", "code", "hazard-ratio"],
+      "question": "What does exp(coef(model)) return for a Cox regression?",
+      "options": [
+        "Hazard ratios.",
+        "Log hazard ratios.",
+        "Predicted survival times.",
+        "The baseline hazard."
+      ],
+      "correct": 0,
+      "explanation": "The coefficients are log hazard ratios, so exponentiating gives hazard ratios.",
+      "detailedExplanation": "<pre><code>exp(coef(model))\nexp(confint(model))</code></pre>"
+    },
+    {
+      "id": "ps8-r9",
+      "type": "multiple-choice",
+      "tags": ["r", "code", "model-comparison"],
+      "question": "Which criterion can compare non-nested models while penalising model complexity?",
+      "options": [
+        "AIC(model)",
+        "confint(model)",
+        "coef(model)",
+        "resid(model)"
+      ],
+      "correct": 0,
+      "explanation": "AIC balances model fit against the number of parameters and can be used for non-nested comparisons.",
+      "detailedExplanation": "<pre><code>AIC(model1, model2)</code></pre><p>Lower AIC indicates a better trade-off between fit and complexity.</p>"
+    }
+  ]
+}

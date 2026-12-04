@@ -1,0 +1,226 @@
+{
+  "chapterTitle": "Part A: Consolidating Concepts",
+  "chapterDescription": "Rates and Poisson regression concepts from Problem Set 6, with R commands for offsets, rates, and time splitting.",
+  "problems": [
+    {
+      "id": "ps6-a1",
+      "type": "multiple-choice",
+      "tags": ["statistics", "poisson"],
+      "question": "Which of the following is true of the Poisson distribution?",
+      "options": [
+        "It is a continuous distribution.",
+        "It describes the occurrence of clustered events.",
+        "It gives the probability of a number of events during a fixed period of time or region of space.",
+        "Its shape depends on two parameters, the mean and variance."
+      ],
+      "correct": 2,
+      "explanation": "The Poisson distribution is discrete and models counts of events in a fixed time or space interval.",
+      "detailedExplanation": "<p>The Poisson distribution has a single parameter, the mean λ, and its variance equals λ. It models independent events, not clustered ones.</p>"
+    },
+    {
+      "id": "ps6-a2",
+      "type": "multiple-choice",
+      "tags": ["statistics", "poisson"],
+      "question": "The mean number of hospital admissions is 7.2 per day. Assuming a Poisson distribution, what is the probability of 10 or more admissions on a given day?",
+      "options": ["0.19", "0.81", "0.22", "0.11"],
+      "correct": 0,
+      "explanation": "P(X ≥ 10) = 1 − P(X ≤ 9) for λ = 7.2, which is about 0.19.",
+      "detailedExplanation": "<p>Using the Poisson cumulative distribution: P(X ≤ 9) ≈ 0.810, so P(X ≥ 10) ≈ <strong>0.190</strong>.</p>"
+    },
+    {
+      "id": "ps6-a3",
+      "type": "multiple-choice",
+      "tags": ["statistics", "rate-ratio"],
+      "question": "Factory 1 has 11.6 cases per 1,000 workers per week and factory 2 has 5.3. What is the rate ratio for factory 1 compared with factory 2?",
+      "options": ["2.2", "6.4", "0.006", "0.002"],
+      "correct": 0,
+      "explanation": "The rate ratio is 11.6 / 5.3 = 2.19, about 2.2.",
+      "detailedExplanation": "<p>Rate ratio = rate in factory 1 / rate in factory 2 = 11.6 / 5.3 ≈ <strong>2.2</strong>.</p>"
+    },
+    {
+      "id": "ps6-a4",
+      "type": "multiple-choice",
+      "tags": ["statistics", "poisson-regression"],
+      "question": "Which of the following is not an assumption underlying Poisson regression?",
+      "options": [
+        "The outcome is count data that follow a Poisson distribution.",
+        "The observations are independent.",
+        "The mean and variance of the model are equal.",
+        "The model is additive on the original scale."
+      ],
+      "correct": 3,
+      "explanation": "Poisson regression is multiplicative on the rate scale: it is linear on the log scale, not additive on the original scale.",
+      "detailedExplanation": "<p>The mean-variance equality is the Poisson assumption. The model uses a log link, so effects multiply the rate rather than add to it.</p>"
+    },
+    {
+      "id": "ps6-a5",
+      "type": "multiple-choice",
+      "tags": ["statistics", "poisson-regression"],
+      "question": "A Poisson model reports constant = 0.35 and tocilizumab = 0.85 on the original scale. What do these parameters tell us?",
+      "options": [
+        "The odds of death in the standard care group is 0.35, and the odds ratio for tocilizumab is 0.85.",
+        "The death rate in standard care is 0.35 per year and in the tocilizumab group is 0.85 per year.",
+        "The death rate in standard care is 0.35 per year and in the tocilizumab group is 0.50 per year.",
+        "The death rate in standard care is 0.35 per year and in the tocilizumab group is 0.30 per year."
+      ],
+      "correct": 3,
+      "explanation": "The constant is the baseline rate, and the exponentiated coefficient is a rate ratio, so the tocilizumab rate is 0.35 × 0.85 = 0.2975.",
+      "detailedExplanation": "<p>Poisson regression is multiplicative on the rate scale: rate tocilizumab = 0.35 × 0.85 = <strong>0.30 per year</strong>.</p>"
+    },
+    {
+      "id": "ps6-a6",
+      "type": "multiple-choice",
+      "tags": ["statistics", "poisson-regression", "offset"],
+      "question": "Let d be the number of events over follow-up time T. Which specification correctly models the rate d/T across two exposure groups?",
+      "options": [
+        "log(d) = log(T) + β0 + β1x",
+        "log(rate) = log(T) + β0 + β1x",
+        "log(T) = β0 + β1x",
+        "log(d) = β0 + β1x"
+      ],
+      "correct": 0,
+      "explanation": "The model includes log(T) as an offset, so log(d) = log(T) + β0 + β1x, equivalent to log(d/T) = β0 + β1x.",
+      "detailedExplanation": "<p>Option b double-counts follow-up time. Option d omits the offset and therefore models counts rather than rates.</p>"
+    },
+    {
+      "id": "ps6-a7",
+      "type": "multiple-choice",
+      "tags": ["statistics", "poisson-regression", "time-splitting"],
+      "question": "When might you split follow-up time into intervals in a Poisson regression?",
+      "options": [
+        "When the rate of events changes over time.",
+        "When age is included as a covariate.",
+        "When repeated exposure measurements are made after baseline.",
+        "All of the above."
+      ],
+      "correct": 3,
+      "explanation": "Time splitting allows the baseline rate and exposure effects to vary over time and to incorporate time-varying covariates.",
+      "detailedExplanation": "<p>Splitting follow-up into periods lets each period have its own baseline rate and allows exposures measured later to contribute to the appropriate interval.</p>"
+    },
+    {
+      "id": "ps6-r1",
+      "type": "multiple-choice",
+      "tags": ["r", "code", "poisson-regression"],
+      "question": "Which command fits a Poisson regression of event counts on treatment with person-time as the offset?",
+      "options": [
+        "glm(events ~ treatment + offset(log(pyears)), family = poisson, data = df)",
+        "glm(events ~ treatment, family = binomial, data = df)",
+        "lm(events ~ treatment + log(pyears), data = df)",
+        "glm(events ~ treatment * log(pyears), family = poisson, data = df)"
+      ],
+      "correct": 0,
+      "explanation": "Poisson regression uses family = poisson, and offset(log(pyears)) accounts for differing follow-up time.",
+      "detailedExplanation": "<pre><code>glm(events ~ treatment + offset(log(pyears)),\n  family = poisson, data = df)</code></pre>"
+    },
+    {
+      "id": "ps6-r2",
+      "type": "multiple-choice",
+      "tags": ["r", "code", "rate-ratio"],
+      "question": "What does exp(coef(model)) return for a Poisson regression?",
+      "options": [
+        "Rate ratios for each predictor.",
+        "Predicted counts for each observation.",
+        "Odds ratios for each predictor.",
+        "Residual deviance."
+      ],
+      "correct": 0,
+      "explanation": "Poisson coefficients are log rate ratios, so exponentiating gives rate ratios.",
+      "detailedExplanation": "<pre><code>exp(coef(model))\nexp(confint(model))</code></pre>"
+    },
+    {
+      "id": "ps6-r3",
+      "type": "multiple-choice",
+      "tags": ["r", "code", "poisson"],
+      "question": "Which command gives P(X ≥ 10) for a Poisson variable with mean 7.2?",
+      "options": [
+        "ppois(9, lambda = 7.2, lower.tail = FALSE)",
+        "ppois(10, lambda = 7.2, lower.tail = FALSE)",
+        "dpois(9, lambda = 7.2)",
+        "qpois(0.10, lambda = 7.2)"
+      ],
+      "correct": 0,
+      "explanation": "P(X ≥ 10) = 1 − P(X ≤ 9), which is ppois(9, ..., lower.tail = FALSE).",
+      "detailedExplanation": "<p>Because the Poisson distribution is discrete, the boundary matters: use 9, not 10, when asking for 10 or more.</p>"
+    },
+    {
+      "id": "ps6-r4",
+      "type": "multiple-choice",
+      "tags": ["r", "code", "poisson"],
+      "question": "Which command gives the probability of exactly 10 admissions for a Poisson variable with mean 7.2?",
+      "options": [
+        "dpois(10, lambda = 7.2)",
+        "ppois(10, lambda = 7.2)",
+        "qpois(10, lambda = 7.2)",
+        "rpois(10, lambda = 7.2)"
+      ],
+      "correct": 0,
+      "explanation": "dpois() is the probability mass function and returns the probability of an exact count.",
+      "detailedExplanation": "<p>ppois() is cumulative, qpois() gives quantiles, and rpois() generates random counts.</p>"
+    },
+    {
+      "id": "ps6-r5",
+      "type": "multiple-choice",
+      "tags": ["r", "code", "time-splitting"],
+      "question": "Which function splits follow-up time into intervals for a time-varying Poisson or Cox analysis?",
+      "options": ["survSplit()", "split()", "cut()", "subset()"],
+      "correct": 0,
+      "explanation": "survSplit() is designed to split survival follow-up at specified time points into separate intervals.",
+      "detailedExplanation": "<pre><code>survSplit(Surv(time, status) ~ ., data = df,\n  cut = c(0.25, 0.5, 1), episode = \"period\")</code></pre>"
+    },
+    {
+      "id": "ps6-r6",
+      "type": "multiple-choice",
+      "tags": ["r", "code", "offset"],
+      "question": "What does offset(log(pyears)) do in a Poisson regression?",
+      "options": [
+        "Accounts for different amounts of follow-up time by modelling rates instead of counts.",
+        "Removes observations with zero follow-up.",
+        "Transforms the outcome to a log scale.",
+        "Adds a random intercept for each person."
+      ],
+      "correct": 0,
+      "explanation": "The offset enters the linear predictor with a fixed coefficient of 1, converting the count model into a rate model.",
+      "detailedExplanation": "<p>Because log(rate) = log(count) − log(person-time), including log(person-time) as an offset adjusts for unequal follow-up.</p>"
+    },
+    {
+      "id": "ps6-r7",
+      "type": "multiple-choice",
+      "tags": ["r", "code", "aggregation"],
+      "question": "Which command collapses a dataset by treatment, summing events and person-time within each group?",
+      "options": [
+        "aggregate(cbind(events, pyears) ~ treatment, data = df, sum)",
+        "aggregate(events ~ treatment, data = df, mean)",
+        "table(df$events, df$pyears)",
+        "summary(df$events)"
+      ],
+      "correct": 0,
+      "explanation": "aggregate() applies a function within groups; cbind() lets it sum both events and person-time together.",
+      "detailedExplanation": "<pre><code>aggregate(cbind(events, pyears) ~ treatment,\n  data = df, FUN = sum)</code></pre>"
+    },
+    {
+      "id": "ps6-r8",
+      "type": "multiple-choice",
+      "tags": ["r", "code", "poisson-regression"],
+      "question": "What link function does glm(..., family = poisson) use by default?",
+      "options": ["Log", "Logit", "Identity", "Inverse"],
+      "correct": 0,
+      "explanation": "Poisson regression uses a log link by default, so effects are multiplicative on the rate scale.",
+      "detailedExplanation": "<p>The logit link is used for binomial models, while the identity link is used in ordinary linear regression.</p>"
+    },
+    {
+      "id": "ps6-r9",
+      "type": "multiple-choice",
+      "tags": ["r", "code", "rates"],
+      "question": "How is an incidence rate calculated from event counts and follow-up time?",
+      "options": [
+        "Number of events divided by total person-time.",
+        "Number of events multiplied by total person-time.",
+        "Total person-time divided by number of events.",
+        "Number of events divided by the number of participants."
+      ],
+      "correct": 0,
+      "explanation": "An incidence rate is events per unit of person-time, so divide the event count by the accumulated follow-up time.",
+      "detailedExplanation": "<p>For example, 71 deaths over 38,733 person-days gives a rate of 71/38,733 per person-day.</p>"
+    }
+  ]
+}
