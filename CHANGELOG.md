@@ -1,5 +1,12 @@
 # Changelog
 
+## Persistent Profiles & Progress Backup
+
+- Moved all progress into a single versioned localStorage document (`openquizzer-sessions.v1`): profiles, session history, per-problem tracking, problem metadata, and the in-progress session snapshot.
+- Added a landing-page profile component with create, switch, rename, and delete actions. Each profile keeps its own progress.
+- Legacy per-feature keys (`-sessions`, `-tracking`, `-metadata`, `-in-progress`) are migrated into a profile automatically on first load.
+- Added **Export Backup** / **Restore Backup** in the dashboard to serialise and restore the complete multi-profile state.
+
 ## Calculation Questions as R Code
 
 - Reworked calculation-heavy Part A questions so the answer options are **candidate R expressions** instead of numeric results or mathematical formulas (Z-scores, predictions, odds ratios, chi-squared, Poisson probabilities, rate ratios, Kaplan-Meier survival).

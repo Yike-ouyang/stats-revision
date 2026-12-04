@@ -806,6 +806,80 @@
         margin-right: 0.5rem;
       }
 
+      /* Profile selector on landing */
+      .profile-section {
+        margin: 1rem 0;
+        padding: 0.875rem;
+        background: var(--bg-secondary);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+      }
+
+      .profile-header {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        margin-bottom: 0.625rem;
+      }
+
+      .profile-label {
+        font-size: 0.8rem;
+        color: var(--text-muted);
+      }
+
+      .profile-select {
+        flex: 1;
+        padding: 0.4rem 0.5rem;
+        background: var(--bg);
+        border: 1px solid var(--border);
+        border-radius: 4px;
+        color: var(--text);
+        font-family: inherit;
+        font-size: 0.8rem;
+      }
+
+      .profile-select:focus {
+        outline: none;
+        border-color: var(--accent);
+      }
+
+      .profile-actions,
+      .profile-form-actions {
+        display: flex;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+      }
+
+      .profile-form {
+        margin-top: 0.75rem;
+        padding-top: 0.75rem;
+        border-top: 1px dashed var(--border);
+      }
+
+      .profile-input {
+        width: 100%;
+        margin-bottom: 0.5rem;
+        padding: 0.45rem 0.5rem;
+        background: var(--bg);
+        border: 1px solid var(--border);
+        border-radius: 4px;
+        color: var(--text);
+        font-family: inherit;
+        font-size: 0.8rem;
+      }
+
+      .profile-input:focus {
+        outline: none;
+        border-color: var(--accent);
+      }
+
+      .profile-status {
+        min-height: 1.1rem;
+        margin-top: 0.5rem;
+        font-size: 0.75rem;
+        color: var(--text-muted);
+      }
+
       /* History section on landing */
       .history-section {
         margin-top: 1.5rem;
@@ -982,6 +1056,52 @@
         <p id="landing-description"></p>
 
         <div id="error-msg" class="error-msg"></div>
+
+        <div id="profile-section" class="profile-section">
+          <div class="profile-header">
+            <label for="profile-select" class="profile-label">Profile</label>
+            <select
+              id="profile-select"
+              class="profile-select"
+              aria-label="Select profile"
+            ></select>
+          </div>
+          <div class="profile-actions">
+            <button class="nav-btn secondary" id="new-profile-btn">
+              New profile
+            </button>
+            <button class="nav-btn secondary" id="rename-profile-btn">
+              Rename
+            </button>
+            <button class="nav-btn secondary" id="delete-profile-btn">
+              Delete
+            </button>
+          </div>
+          <form id="profile-form" class="profile-form hidden-container">
+            <input
+              id="profile-name-input"
+              class="profile-input"
+              type="text"
+              maxlength="40"
+              placeholder="Profile name"
+              autocomplete="off"
+              required
+            />
+            <div class="profile-form-actions">
+              <button class="nav-btn" type="submit" id="profile-save-btn">
+                Create
+              </button>
+              <button
+                class="nav-btn secondary"
+                type="button"
+                id="profile-cancel-btn"
+              >
+                Cancel
+              </button>
+            </div>
+          </form>
+          <div id="profile-status" class="profile-status"></div>
+        </div>
 
         <div id="timer-settings" class="timer-settings hidden-container">
           <span class="timer-settings-label">Time per question</span>
@@ -1215,6 +1335,18 @@
           <button class="nav-btn secondary" id="clear-history-btn">
             Clear History
           </button>
+          <button class="nav-btn secondary" id="export-backup-btn">
+            Export Backup
+          </button>
+          <button class="nav-btn secondary" id="restore-backup-btn">
+            Restore Backup
+          </button>
+          <input
+            type="file"
+            id="restore-backup-input"
+            accept="application/json,.json"
+            class="hidden-container"
+          />
         </div>
         <div id="dashboard-export-status" class="results-export-status"></div>
       </div>
@@ -1345,6 +1477,22 @@
       const resultsDashboardBtn = document.getElementById(
         "results-dashboard-btn",
       );
+      const exportBackupBtn = document.getElementById("export-backup-btn");
+      const restoreBackupBtn = document.getElementById("restore-backup-btn");
+      const restoreBackupInput = document.getElementById(
+        "restore-backup-input",
+      );
+
+      // Profile elements
+      const profileSelect = document.getElementById("profile-select");
+      const newProfileBtn = document.getElementById("new-profile-btn");
+      const renameProfileBtn = document.getElementById("rename-profile-btn");
+      const deleteProfileBtn = document.getElementById("delete-profile-btn");
+      const profileForm = document.getElementById("profile-form");
+      const profileNameInput = document.getElementById("profile-name-input");
+      const profileSaveBtn = document.getElementById("profile-save-btn");
+      const profileCancelBtn = document.getElementById("profile-cancel-btn");
+      const profileStatus = document.getElementById("profile-status");
 
       // History section elements
       const historySection = document.getElementById("history-section");
@@ -2147,146 +2295,504 @@
       }
 
       // =============================================
-      // localStorage integration
+      // Persistent state & user profiles
+      // =============================================
+
+      // All progress lives in one localStorage key as a JSON document.
+      // Each profile owns its history, tracking, metadata, and in-progress
+      // snapshot. Legacy per-feature keys are migrated on first load.
+      const STORAGE_BASE = CONFIG.storageKey || "openquizzer-sessions";
+      const STATE_STORAGE_KEY = `${STORAGE_BASE}.v1`;
+      const LEGACY_STORAGE_KEYS = {
+        history: STORAGE_BASE,
+        inProgress: `${STORAGE_BASE}-in-progress`,
+        metadata: `${STORAGE_BASE}-metadata`,
+        tracking: `${STORAGE_BASE}-tracking`,
+      };
+
+      let appState = null;
+      let profileFormMode = "create";
+
+      function makeStorageId(prefix) {
+        return `${prefix}-${Date.now().toString(36)}-${Math.random()
+          .toString(36)
+          .slice(2, 8)}`;
+      }
+
+      function createEmptyProfile(name) {
+        const now = new Date().toISOString();
+        return {
+          id: makeStorageId("profile"),
+          name: name || "Learner",
+          createdAt: now,
+          updatedAt: now,
+          sessionHistory: [],
+          problemTracking: {},
+          problemMetadata: {},
+          inProgress: null,
+        };
+      }
+
+      function createEmptyState() {
+        const profile = createEmptyProfile("Learner 1");
+        return {
+          version: 1,
+          activeProfileId: profile.id,
+          profiles: { [profile.id]: profile },
+        };
+      }
+
+      function readLegacyJson(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch {
+          return fallback;
+        }
+      }
+
+      function removeLegacyKeys() {
+        try {
+          Object.values(LEGACY_STORAGE_KEYS).forEach((key) => {
+            localStorage.removeItem(key);
+          });
+        } catch {
+          /* storage unavailable — nothing to clean up */
+        }
+      }
+
+      function normalizeProfile(profile) {
+        if (!profile || typeof profile !== "object") return null;
+        const fallback = createEmptyProfile(profile.name || "Learner");
+        return {
+          id: typeof profile.id === "string" ? profile.id : fallback.id,
+          name:
+            typeof profile.name === "string" && profile.name.trim()
+              ? profile.name.trim().slice(0, 40)
+              : "Learner",
+          createdAt: profile.createdAt || fallback.createdAt,
+          updatedAt: profile.updatedAt || fallback.updatedAt,
+          sessionHistory: Array.isArray(profile.sessionHistory)
+            ? profile.sessionHistory
+            : [],
+          problemTracking:
+            profile.problemTracking &&
+            typeof profile.problemTracking === "object"
+              ? profile.problemTracking
+              : {},
+          problemMetadata:
+            profile.problemMetadata &&
+            typeof profile.problemMetadata === "object"
+              ? profile.problemMetadata
+              : {},
+          inProgress: profile.inProgress || null,
+        };
+      }
+
+      function normalizeState(parsed) {
+        if (!parsed || typeof parsed !== "object") return null;
+        const sourceProfiles = parsed.profiles;
+        const profiles = {};
+        if (Array.isArray(sourceProfiles)) {
+          sourceProfiles.forEach((profile) => {
+            const normalized = normalizeProfile(profile);
+            if (normalized) profiles[normalized.id] = normalized;
+          });
+        } else if (sourceProfiles && typeof sourceProfiles === "object") {
+          Object.values(sourceProfiles).forEach((profile) => {
+            const normalized = normalizeProfile(profile);
+            if (normalized) profiles[normalized.id] = normalized;
+          });
+        }
+        const profileIds = Object.keys(profiles);
+        if (profileIds.length === 0) return null;
+        const activeProfileId = profiles[parsed.activeProfileId]
+          ? parsed.activeProfileId
+          : profileIds[0];
+        return { version: 1, activeProfileId, profiles };
+      }
+
+      function migrateLegacyProgress() {
+        const legacyHistory = readLegacyJson(LEGACY_STORAGE_KEYS.history, []);
+        const legacyTracking = readLegacyJson(LEGACY_STORAGE_KEYS.tracking, {});
+        const legacyMetadata = readLegacyJson(LEGACY_STORAGE_KEYS.metadata, {});
+        const legacyInProgress = readLegacyJson(
+          LEGACY_STORAGE_KEYS.inProgress,
+          null,
+        );
+        const hasLegacyData =
+          (Array.isArray(legacyHistory) && legacyHistory.length > 0) ||
+          Object.keys(legacyTracking || {}).length > 0 ||
+          Object.keys(legacyMetadata || {}).length > 0 ||
+          Boolean(legacyInProgress);
+        if (!hasLegacyData) return null;
+
+        const profile = createEmptyProfile("My progress");
+        profile.sessionHistory = Array.isArray(legacyHistory)
+          ? legacyHistory
+          : [];
+        profile.problemTracking = legacyTracking || {};
+        profile.problemMetadata = legacyMetadata || {};
+        profile.inProgress = legacyInProgress || null;
+        return {
+          version: 1,
+          activeProfileId: profile.id,
+          profiles: { [profile.id]: profile },
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STATE_STORAGE_KEY);
+          if (raw) {
+            const normalized = normalizeState(JSON.parse(raw));
+            if (normalized) return normalized;
+          }
+        } catch {
+          /* fall through to migration or a new state */
+        }
+
+        const migrated = migrateLegacyProgress();
+        if (migrated) {
+          try {
+            localStorage.setItem(STATE_STORAGE_KEY, JSON.stringify(migrated));
+            removeLegacyKeys();
+          } catch {
+            /* keep the migrated state in memory even if storage fails */
+          }
+          return migrated;
+        }
+
+        const newState = createEmptyState();
+        try {
+          localStorage.setItem(STATE_STORAGE_KEY, JSON.stringify(newState));
+        } catch {
+          /* keep the new state in memory if storage is unavailable */
+        }
+        return newState;
+      }
+
+      function saveState() {
+        if (!appState) return;
+        try {
+          localStorage.setItem(STATE_STORAGE_KEY, JSON.stringify(appState));
+        } catch {
+          /* quota exceeded or disabled — silent fail */
+        }
+      }
+
+      function getActiveProfile() {
+        if (!appState) appState = loadState();
+        let profile = appState.profiles[appState.activeProfileId];
+        if (!profile) {
+          profile = Object.values(appState.profiles)[0];
+          appState.activeProfileId = profile.id;
+        }
+        return profile;
+      }
+
+      function touchProfile(profile) {
+        profile.updatedAt = new Date().toISOString();
+      }
+
+      function persistActiveProfile() {
+        const profile = getActiveProfile();
+        profile.sessionHistory = sessionHistory;
+        profile.problemTracking = problemTracking;
+        profile.problemMetadata = allProblemsById;
+        touchProfile(profile);
+        saveState();
+      }
+
+      function clearLegacyStorageKey(key) {
+        try {
+          localStorage.removeItem(key);
+        } catch {
+          /* silent */
+        }
+      }
+
+      // =============================================
+      // Progress persistence (active profile)
       // =============================================
 
       function loadFromLocalStorage() {
-        try {
-          const key = CONFIG.storageKey || "openquizzer-sessions";
-          const raw = localStorage.getItem(key);
-          if (!raw) return [];
-          const parsed = JSON.parse(raw);
-          if (!Array.isArray(parsed)) return [];
-          return parsed.filter((s) => validateSessionSummary(s).valid);
-        } catch {
-          return [];
-        }
+        const profile = getActiveProfile();
+        return Array.isArray(profile.sessionHistory)
+          ? profile.sessionHistory.filter(
+              (session) => validateSessionSummary(session).valid,
+            )
+          : [];
       }
 
       function saveToLocalStorage() {
-        try {
-          const key = CONFIG.storageKey || "openquizzer-sessions";
-          localStorage.setItem(key, JSON.stringify(sessionHistory));
-        } catch {
-          /* quota exceeded or disabled — silent fail */
-        }
+        persistActiveProfile();
       }
 
       function clearLocalStorage() {
-        try {
-          const key = CONFIG.storageKey || "openquizzer-sessions";
-          localStorage.removeItem(key);
-        } catch {
-          /* silent */
-        }
+        const profile = getActiveProfile();
+        profile.sessionHistory = [];
+        touchProfile(profile);
+        saveState();
+        clearLegacyStorageKey(LEGACY_STORAGE_KEYS.history);
       }
 
-      // =============================================
-      // In-progress snapshot persistence
-      // =============================================
-
       function loadInProgressSnapshot() {
-        try {
-          const key =
-            (CONFIG.storageKey || "openquizzer-sessions") + "-in-progress";
-          const raw = localStorage.getItem(key);
-          if (!raw) return null;
-          return JSON.parse(raw);
-        } catch {
-          return null;
-        }
+        return getActiveProfile().inProgress || null;
       }
 
       function saveInProgressSnapshot(snapshot) {
-        try {
-          const key =
-            (CONFIG.storageKey || "openquizzer-sessions") + "-in-progress";
-          localStorage.setItem(key, JSON.stringify(snapshot));
-        } catch {
-          /* quota exceeded or disabled — silent fail */
-        }
+        const profile = getActiveProfile();
+        profile.inProgress = snapshot;
+        touchProfile(profile);
+        saveState();
       }
 
       function clearInProgressSnapshot() {
-        try {
-          const key =
-            (CONFIG.storageKey || "openquizzer-sessions") + "-in-progress";
-          localStorage.removeItem(key);
-        } catch {
-          /* silent */
+        const profile = getActiveProfile();
+        if (profile.inProgress !== null) {
+          profile.inProgress = null;
+          touchProfile(profile);
+          saveState();
         }
+        clearLegacyStorageKey(LEGACY_STORAGE_KEYS.inProgress);
       }
 
-      // =============================================
-      // Problem metadata persistence (for weakest-areas question previews)
-      // =============================================
-
       function loadProblemMetadata() {
-        try {
-          const key =
-            (CONFIG.storageKey || "openquizzer-sessions") + "-metadata";
-          const raw = localStorage.getItem(key);
-          if (!raw) return {};
-          return JSON.parse(raw) || {};
-        } catch {
-          return {};
-        }
+        return getActiveProfile().problemMetadata || {};
       }
 
       function saveProblemMetadata() {
-        try {
-          const key =
-            (CONFIG.storageKey || "openquizzer-sessions") + "-metadata";
-          localStorage.setItem(key, JSON.stringify(allProblemsById));
-        } catch {
-          /* quota exceeded or disabled — silent fail */
-        }
+        const profile = getActiveProfile();
+        profile.problemMetadata = allProblemsById;
+        touchProfile(profile);
+        saveState();
       }
 
       function clearProblemMetadata() {
-        try {
-          const key =
-            (CONFIG.storageKey || "openquizzer-sessions") + "-metadata";
-          localStorage.removeItem(key);
-        } catch {
-          /* silent */
-        }
+        const profile = getActiveProfile();
+        profile.problemMetadata = {};
+        touchProfile(profile);
+        saveState();
+        clearLegacyStorageKey(LEGACY_STORAGE_KEYS.metadata);
       }
 
-      // =============================================
-      // Per-problem tracking persistence
-      // =============================================
-
       function loadProblemTracking() {
-        try {
-          const key =
-            (CONFIG.storageKey || "openquizzer-sessions") + "-tracking";
-          const raw = localStorage.getItem(key);
-          if (!raw) return {};
-          return JSON.parse(raw) || {};
-        } catch {
-          return {};
-        }
+        return getActiveProfile().problemTracking || {};
       }
 
       function saveProblemTracking() {
-        try {
-          const key =
-            (CONFIG.storageKey || "openquizzer-sessions") + "-tracking";
-          localStorage.setItem(key, JSON.stringify(problemTracking));
-        } catch {
-          /* quota exceeded or disabled — silent fail */
-        }
+        const profile = getActiveProfile();
+        profile.problemTracking = problemTracking;
+        touchProfile(profile);
+        saveState();
       }
 
       function clearProblemTracking() {
-        try {
-          const key =
-            (CONFIG.storageKey || "openquizzer-sessions") + "-tracking";
-          localStorage.removeItem(key);
-        } catch {
-          /* silent */
+        const profile = getActiveProfile();
+        profile.problemTracking = {};
+        touchProfile(profile);
+        saveState();
+        clearLegacyStorageKey(LEGACY_STORAGE_KEYS.tracking);
+      }
+
+      // =============================================
+      // Profile management
+      // =============================================
+
+      function applyActiveProfileToMemory() {
+        sessionHistory = loadFromLocalStorage();
+        problemTracking = loadProblemTracking();
+        allProblemsById = loadProblemMetadata();
+      }
+
+      function renderProfileSelect() {
+        profileSelect.innerHTML = "";
+        const profiles = Object.values(appState.profiles).sort((a, b) =>
+          String(a.createdAt || "").localeCompare(String(b.createdAt || "")),
+        );
+        for (const profile of profiles) {
+          const option = document.createElement("option");
+          option.value = profile.id;
+          option.textContent = profile.name;
+          option.selected = profile.id === appState.activeProfileId;
+          profileSelect.appendChild(option);
         }
+        const canDelete = profiles.length > 1;
+        deleteProfileBtn.disabled = !canDelete;
+        deleteProfileBtn.setAttribute("aria-disabled", String(!canDelete));
+      }
+
+      function switchProfile(profileId) {
+        if (!appState.profiles[profileId]) return;
+        appState.activeProfileId = profileId;
+        applyActiveProfileToMemory();
+        saveState();
+        renderProfileSelect();
+        renderHistorySummary();
+        renderResumePrompt();
+        profileStatus.textContent = `Switched to "${getActiveProfile().name}".`;
+      }
+
+      function openProfileForm(mode) {
+        profileFormMode = mode;
+        const profile = getActiveProfile();
+        profileNameInput.value = mode === "rename" ? profile.name : "";
+        profileSaveBtn.textContent = mode === "rename" ? "Save" : "Create";
+        profileForm.classList.remove("hidden-container");
+        profileNameInput.focus();
+        profileNameInput.select();
+      }
+
+      function hideProfileForm() {
+        profileForm.classList.add("hidden-container");
+        profileNameInput.value = "";
+      }
+
+      function submitProfileForm(event) {
+        event.preventDefault();
+        const name = profileNameInput.value.trim().slice(0, 40);
+        if (!name) {
+          profileStatus.textContent = "Enter a profile name.";
+          return;
+        }
+
+        if (profileFormMode === "rename") {
+          const profile = getActiveProfile();
+          profile.name = name;
+          touchProfile(profile);
+          saveState();
+          renderProfileSelect();
+          hideProfileForm();
+          profileStatus.textContent = `Renamed to "${name}".`;
+          return;
+        }
+
+        const profile = createEmptyProfile(name);
+        appState.profiles[profile.id] = profile;
+        appState.activeProfileId = profile.id;
+        applyActiveProfileToMemory();
+        saveState();
+        renderProfileSelect();
+        renderHistorySummary();
+        renderResumePrompt();
+        hideProfileForm();
+        profileStatus.textContent = `Created profile "${name}".`;
+      }
+
+      function deleteActiveProfile() {
+        const profileIds = Object.keys(appState.profiles);
+        if (profileIds.length <= 1) {
+          profileStatus.textContent = "At least one profile is required.";
+          return;
+        }
+        const profile = getActiveProfile();
+        if (
+          !confirm(
+            `Delete profile "${profile.name}" and all of its progress? This cannot be undone.`,
+          )
+        ) {
+          return;
+        }
+
+        delete appState.profiles[profile.id];
+        appState.activeProfileId = Object.keys(appState.profiles)[0];
+        applyActiveProfileToMemory();
+        saveState();
+        renderProfileSelect();
+        renderHistorySummary();
+        renderResumePrompt();
+        profileStatus.textContent = `Deleted profile "${profile.name}".`;
+      }
+
+      function renderResumePrompt() {
+        const savedSnapshot = loadInProgressSnapshot();
+        if (
+          savedSnapshot &&
+          Array.isArray(savedSnapshot.problems) &&
+          savedSnapshot.problems.length > 0
+        ) {
+          const ctx = savedSnapshot.context || {};
+          const title = ctx.chapterTitle || ctx.unitTitle || "Previous session";
+          const answered = Array.isArray(savedSnapshot.answers)
+            ? savedSnapshot.answers.length
+            : 0;
+          const total = savedSnapshot.problems.length;
+          resumePromptText.textContent = `Resume "${title}"? (${answered}/${total} answered)`;
+          resumePrompt.classList.remove("hidden-container");
+        } else {
+          resumePrompt.classList.add("hidden-container");
+        }
+      }
+
+      // =============================================
+      // Full-state backup & restore
+      // =============================================
+
+      function exportBackup() {
+        const jsonText = JSON.stringify(appState, null, 2);
+        try {
+          const blob = new Blob([jsonText], { type: "application/json" });
+          const url = URL.createObjectURL(blob);
+          const anchor = document.createElement("a");
+          anchor.href = url;
+          anchor.download = `istda-progress-backup-${new Date()
+            .toISOString()
+            .slice(0, 10)}.json`;
+          document.body.appendChild(anchor);
+          anchor.click();
+          anchor.remove();
+          URL.revokeObjectURL(url);
+          dashboardExportStatus.textContent = "Backup downloaded.";
+        } catch {
+          dashboardExportStatus.textContent =
+            "Could not create a backup download.";
+        }
+      }
+
+      function restoreBackupFromText(text) {
+        let parsed;
+        try {
+          parsed = JSON.parse(text);
+        } catch {
+          dashboardExportStatus.textContent =
+            "Invalid backup: JSON could not be parsed.";
+          return;
+        }
+        const normalized = normalizeState(parsed);
+        if (!normalized) {
+          dashboardExportStatus.textContent =
+            "Invalid backup: no profiles were found.";
+          return;
+        }
+        if (
+          !confirm(
+            "Replace all profiles and progress with this backup? This cannot be undone.",
+          )
+        ) {
+          return;
+        }
+
+        appState = normalized;
+        applyActiveProfileToMemory();
+        saveState();
+        renderProfileSelect();
+        renderHistorySummary();
+        renderResumePrompt();
+        dashboardExportStatus.textContent = `Backup restored (${Object.keys(appState.profiles).length} profile(s)).`;
+      }
+
+      function handleBackupFile(event) {
+        const file = event.target.files && event.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () =>
+          restoreBackupFromText(String(reader.result || ""));
+        reader.onerror = () => {
+          dashboardExportStatus.textContent = "Could not read the backup file.";
+        };
+        reader.readAsText(file);
+        event.target.value = "";
       }
 
       // =============================================
@@ -2445,7 +2951,7 @@
         const stats = computeAggregateStats(sessionHistory);
 
         // Overview
-        let overviewText = `${stats.sessionCount} session${stats.sessionCount !== 1 ? "s" : ""} \u00b7 ${stats.totalAnswered} question${stats.totalAnswered !== 1 ? "s" : ""} \u00b7 ${stats.overallPercentage}% overall`;
+        let overviewText = `Profile: ${getActiveProfile().name} \u00b7 ${stats.sessionCount} session${stats.sessionCount !== 1 ? "s" : ""} \u00b7 ${stats.totalAnswered} question${stats.totalAnswered !== 1 ? "s" : ""} \u00b7 ${stats.overallPercentage}% overall`;
         if (stats.totalSkipped > 0) {
           overviewText += ` \u00b7 ${stats.totalSkipped} skipped`;
         }
@@ -3015,8 +3521,46 @@
         clearHistory();
       });
 
+      exportBackupBtn.addEventListener("click", () => {
+        exportBackup();
+      });
+
+      restoreBackupBtn.addEventListener("click", () => {
+        restoreBackupInput.click();
+      });
+
+      restoreBackupInput.addEventListener("change", (event) => {
+        handleBackupFile(event);
+      });
+
       resultsDashboardBtn.addEventListener("click", () => {
         showDashboard();
+      });
+
+      // Profile event bindings
+      newProfileBtn.addEventListener("click", () => {
+        openProfileForm("create");
+      });
+
+      renameProfileBtn.addEventListener("click", () => {
+        openProfileForm("rename");
+      });
+
+      deleteProfileBtn.addEventListener("click", () => {
+        deleteActiveProfile();
+      });
+
+      profileForm.addEventListener("submit", (event) => {
+        submitProfileForm(event);
+      });
+
+      profileCancelBtn.addEventListener("click", () => {
+        hideProfileForm();
+        profileStatus.textContent = "";
+      });
+
+      profileSelect.addEventListener("change", () => {
+        switchProfile(profileSelect.value);
       });
 
       // Resume prompt event bindings
@@ -3076,29 +3620,15 @@
         document.getElementById("back-link-container").appendChild(link);
       }
 
+      appState = loadState();
+      applyActiveProfileToMemory();
       renderUnitList();
       renderTimerSettings();
-      sessionHistory = loadFromLocalStorage();
-      problemTracking = loadProblemTracking();
-      allProblemsById = loadProblemMetadata();
+      renderProfileSelect();
       renderHistorySummary();
 
-      // Check for in-progress snapshot to offer resume
-      const savedSnapshot = loadInProgressSnapshot();
-      if (
-        savedSnapshot &&
-        savedSnapshot.problems &&
-        savedSnapshot.problems.length > 0
-      ) {
-        const ctx = savedSnapshot.context || {};
-        const title = ctx.chapterTitle || ctx.unitTitle || "Previous session";
-        const answered = savedSnapshot.answers
-          ? savedSnapshot.answers.length
-          : 0;
-        const total = savedSnapshot.problems.length;
-        resumePromptText.textContent = `Resume "${title}"? (${answered}/${total} answered)`;
-        resumePrompt.classList.remove("hidden-container");
-      }
+      // Offer to resume the active profile's unfinished session
+      renderResumePrompt();
     </script>
   </body>
 </html>

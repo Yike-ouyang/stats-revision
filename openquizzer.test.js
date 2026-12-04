@@ -2563,6 +2563,23 @@ describe("index.html UI wiring contracts", () => {
       "loadProblemTracking",
       "saveProblemTracking",
       "clearProblemTracking",
+      // v3 — Profiles & full-state backup
+      "createEmptyProfile",
+      "createEmptyState",
+      "normalizeState",
+      "migrateLegacyProgress",
+      "loadState",
+      "saveState",
+      "getActiveProfile",
+      "applyActiveProfileToMemory",
+      "renderProfileSelect",
+      "switchProfile",
+      "submitProfileForm",
+      "deleteActiveProfile",
+      "renderResumePrompt",
+      "exportBackup",
+      "restoreBackupFromText",
+      "handleBackupFile",
     ];
 
     for (const name of requiredFunctions) {
@@ -2754,6 +2771,29 @@ describe("index.html UI wiring contracts", () => {
         );
       });
     }
+
+    // v3 — Profiles & full-state backup
+    const profileBindings = [
+      ["newProfileBtn", "click", "new profile button"],
+      ["renameProfileBtn", "click", "rename profile button"],
+      ["deleteProfileBtn", "click", "delete profile button"],
+      ["profileForm", "submit", "profile form"],
+      ["profileCancelBtn", "click", "profile cancel button"],
+      ["profileSelect", "change", "profile selector"],
+      ["exportBackupBtn", "click", "export backup button"],
+      ["restoreBackupBtn", "click", "restore backup button"],
+      ["restoreBackupInput", "change", "restore backup file input"],
+    ];
+
+    for (const [element, event, label] of profileBindings) {
+      it(`binds ${element} ${event}`, () => {
+        assert.ok(
+          script.includes(`${element}.addEventListener("${event}"`) ||
+            script.includes(`${element}.addEventListener('${event}'`),
+          `missing ${element} ${event} listener — ${label} will not work`,
+        );
+      });
+    }
   });
 
   // -----------------------------------------
@@ -2792,6 +2832,19 @@ describe("index.html UI wiring contracts", () => {
       "resume-prompt",
       "resume-yes-btn",
       "resume-no-btn",
+      // v3 — Profiles & full-state backup
+      "profile-select",
+      "new-profile-btn",
+      "rename-profile-btn",
+      "delete-profile-btn",
+      "profile-form",
+      "profile-name-input",
+      "profile-save-btn",
+      "profile-cancel-btn",
+      "profile-status",
+      "export-backup-btn",
+      "restore-backup-btn",
+      "restore-backup-input",
     ];
 
     for (const id of requiredIds) {
@@ -2804,6 +2857,37 @@ describe("index.html UI wiring contracts", () => {
         );
       });
     }
+  });
+
+  // -----------------------------------------
+  // Profile state persistence
+  // -----------------------------------------
+
+  describe("profile state persistence", () => {
+    it("uses one versioned localStorage key", () => {
+      assert.ok(
+        script.includes("STATE_STORAGE_KEY") &&
+          script.includes("localStorage.setItem(STATE_STORAGE_KEY"),
+        "progress must be saved under a single versioned state key",
+      );
+    });
+
+    it("migrates legacy per-feature keys into profile state", () => {
+      assert.ok(
+        script.includes("migrateLegacyProgress") &&
+          script.includes("LEGACY_STORAGE_KEYS"),
+        "legacy session/tracking/metadata keys must migrate into the new state",
+      );
+    });
+
+    it("persists the active profile after switching", () => {
+      assert.ok(
+        script.includes("function switchProfile(") &&
+          script.includes("applyActiveProfileToMemory()") &&
+          script.includes("saveState()"),
+        "switching profiles must load and save the selected profile",
+      );
+    });
   });
 
   // -----------------------------------------

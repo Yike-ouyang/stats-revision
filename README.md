@@ -216,6 +216,10 @@ You can optionally control the probability of each question type appearing in a 
 
 Default weight is `1` for any type not listed. Setting a weight to `0` removes that type from the session entirely.
 
+## Profiles & Progress
+
+Progress is stored locally in the browser under one versioned `localStorage` key (`openquizzer-sessions.v1`). Each profile keeps its own session history, per-question tracking, and unfinished session, so multiple learners can share a device without mixing results. Use the profile selector on the landing page to create, switch, rename, or delete profiles. The dashboard offers **Export Backup** and **Restore Backup** for the complete multi-profile state. No account or network connection is required.
+
 ## Customizing the Look
 
 All styling is in the `<style>` block of `index.html`. The design uses CSS custom properties for theming:
