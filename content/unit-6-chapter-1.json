@@ -21,26 +21,26 @@
       "id": "ps6-a2",
       "type": "multiple-choice",
       "tags": ["statistics", "poisson"],
-      "question": "The mean number of hospital admissions is 7.2 per day. Assuming a Poisson distribution, which expression gives P(X ≥ 10)?",
+      "question": "The mean number of hospital admissions is 7.2 per day. Assuming a Poisson distribution, which R code gives P(X ≥ 10)?",
       "options": [
-        "1 − Σ(k = 0 to 9) e^(−7.2) × 7.2^k / k!",
-        "Σ(k = 0 to 9) e^(−7.2) × 7.2^k / k!",
-        "1 − Σ(k = 0 to 10) e^(−7.2) × 7.2^k / k!",
-        "e^(−7.2) × 7.2^10 / 10!"
+        "1 - ppois(9, lambda = 7.2)",
+        "ppois(9, lambda = 7.2)",
+        "1 - ppois(10, lambda = 7.2)",
+        "dpois(10, lambda = 7.2)"
       ],
       "correct": 0,
-      "explanation": "P(X ≥ 10) = 1 − P(X ≤ 9), so subtract the sum of Poisson probabilities for k = 0 to 9 from 1.",
-      "detailedExplanation": "<p>With λ = 7.2, P(X ≤ 9) &asymp; 0.810, so P(X ≥ 10) &asymp; <strong>0.190</strong>.</p>"
+      "explanation": "P(X ≥ 10) = 1 - P(X ≤ 9), and ppois gives P(X ≤ q), so use 1 - ppois(9, lambda = 7.2).",
+      "detailedExplanation": "<p><code>1 - ppois(9, lambda = 7.2)</code> &asymp; <strong>0.190</strong>.</p>"
     },
     {
       "id": "ps6-a3",
       "type": "multiple-choice",
       "tags": ["statistics", "rate-ratio"],
-      "question": "Factory 1 has 11.6 cases per 1,000 workers per week and factory 2 has 5.3. Which expression gives the rate ratio for factory 1 compared with factory 2?",
-      "options": ["11.6 / 5.3", "5.3 / 11.6", "11.6 − 5.3", "11.6 × 5.3"],
+      "question": "Factory 1 has 11.6 cases per 1,000 workers per week and factory 2 has 5.3. Which R code gives the rate ratio for factory 1 compared with factory 2?",
+      "options": ["11.6 / 5.3", "5.3 / 11.6", "11.6 - 5.3", "11.6 * 5.3"],
       "correct": 0,
       "explanation": "Rate ratio = rate in factory 1 / rate in factory 2 = 11.6 / 5.3.",
-      "detailedExplanation": "<p>Rate ratio = 11.6 / 5.3 &asymp; <strong>2.2</strong>.</p>"
+      "detailedExplanation": "<p><code>11.6 / 5.3</code> &asymp; <strong>2.2</strong>.</p>"
     },
     {
       "id": "ps6-a4",
@@ -61,16 +61,11 @@
       "id": "ps6-a5",
       "type": "multiple-choice",
       "tags": ["statistics", "poisson-regression"],
-      "question": "A Poisson model reports constant = 0.35 and tocilizumab = 0.85 on the original scale. Which interpretation is correct?",
-      "options": [
-        "The death rate in standard care is 0.35 per year, and the death rate in the tocilizumab group is 0.35 × 0.85 per year.",
-        "The odds of death in standard care is 0.35, and the odds ratio for tocilizumab is 0.85.",
-        "The death rate in standard care is 0.35 per year, and the death rate in the tocilizumab group is 0.35 + 0.85 per year.",
-        "The death rate in standard care is 0.35 per year, and the death rate in the tocilizumab group is 0.85 per year."
-      ],
+      "question": "A Poisson model reports constant = 0.35 and tocilizumab = 0.85 on the original scale. The standard-care death rate is 0.35 per year. Which R code gives the tocilizumab death rate?",
+      "options": ["0.35 * 0.85", "0.35 + 0.85", "0.85", "0.35 / 0.85"],
       "correct": 0,
-      "explanation": "The constant is the baseline rate, and 0.85 is a rate ratio, so the tocilizumab rate is 0.35 × 0.85.",
-      "detailedExplanation": "<p>Poisson regression is multiplicative on the rate scale: rate tocilizumab = 0.35 × 0.85 = <strong>0.2975, about 0.30 per year</strong>.</p>"
+      "explanation": "The constant is the baseline rate and 0.85 is a rate ratio, so multiply them: 0.35 * 0.85.",
+      "detailedExplanation": "<p><code>0.35 * 0.85</code> = <strong>0.2975</strong>, about 0.30 per year.</p>"
     },
     {
       "id": "ps6-a6",

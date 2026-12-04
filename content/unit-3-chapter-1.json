@@ -36,31 +36,31 @@
       "id": "ps3-a3",
       "type": "multiple-choice",
       "tags": ["statistics", "multiple-regression", "prediction"],
-      "question": "Using Intercept = 21.43, Age = 0.14, and Gender Male = 0.037, which expression gives the predicted BMI for a 45-year-old woman?",
+      "question": "Using Intercept = 21.43, Age = 0.14, and Gender Male = 0.037, which R code gives the predicted BMI for a 45-year-old woman?",
       "options": [
-        "21.43 + 0.14 × 45",
-        "21.43 + 0.14 × 45 + 0.037",
-        "21.43 + 0.037 × 45",
-        "(21.43 + 0.14) × 45"
+        "21.43 + 0.14 * 45",
+        "21.43 + 0.14 * 45 + 0.037",
+        "21.43 + 0.037 * 45",
+        "(21.43 + 0.14) * 45"
       ],
       "correct": 0,
-      "explanation": "A woman is the reference group, so the male term is zero; substitute age = 45 into 21.43 + 0.14 × age.",
-      "detailedExplanation": "<p>21.43 + (0.14 × 45) = 21.43 + 6.30 = <strong>27.73</strong>. A man of the same age would add the 0.037 male coefficient.</p>"
+      "explanation": "A woman is the reference group, so the male term is zero; substitute age = 45 into 21.43 + 0.14 * age.",
+      "detailedExplanation": "<p><code>21.43 + 0.14 * 45</code> = 21.43 + 6.30 = <strong>27.73</strong>. A man of the same age would add the 0.037 male coefficient.</p>"
     },
     {
       "id": "ps3-a4",
       "type": "multiple-choice",
       "tags": ["statistics", "correlation"],
-      "question": "If the correlation coefficient is 0.8, which expression gives the percentage of variation in the response explained by the explanatory variable?",
+      "question": "If the correlation coefficient is 0.8, which R code gives the percentage of variation in the response explained by the explanatory variable?",
       "options": [
-        "0.8² × 100%",
-        "0.8 × 100%",
-        "(0.8 / 2) × 100%",
-        "(1 − 0.8²) × 100%"
+        "0.8^2 * 100",
+        "0.8 * 100",
+        "(0.8 / 2) * 100",
+        "(1 - 0.8^2) * 100"
       ],
       "correct": 0,
-      "explanation": "The explained percentage is R² × 100% = 0.8² × 100% = 64%.",
-      "detailedExplanation": "<p>R² is the square of the correlation coefficient in a simple linear regression. Squaring 0.8 gives <strong>0.64</strong>, or 64%.</p>"
+      "explanation": "The explained percentage is R² × 100%, computed in R as 0.8^2 * 100.",
+      "detailedExplanation": "<p><code>0.8^2 * 100</code> = 0.64 × 100 = <strong>64%</strong>.</p>"
     },
     {
       "id": "ps3-a5",

@@ -67,31 +67,26 @@
       "id": "ps4-a5",
       "type": "multiple-choice",
       "tags": ["statistics", "odds-ratio"],
-      "question": "In the trial table, treatment has 167 adverse events and 490 without, while control has 150 adverse events and 193 without. Which expression gives the odds ratio of adverse events in the treatment group versus the control group?",
+      "question": "In the trial table, treatment has 167 adverse events and 490 without, while control has 150 adverse events and 193 without. Which R code gives the odds ratio of adverse events in the treatment group versus the control group?",
       "options": [
         "(167 / 490) / (150 / 193)",
         "(167 / 657) / (150 / 343)",
-        "(167 × 490) / (150 × 193)",
+        "(167 * 490) / (150 * 193)",
         "(167 / 150) / (490 / 193)"
       ],
       "correct": 0,
-      "explanation": "OR = odds in the treatment group / odds in the control group = (167/490) / (150/193), which is about 0.439.",
-      "detailedExplanation": "<p>Odds of an adverse event in the treatment group = 167/490 = 0.341. Odds in the control group = 150/193 = 0.777. The ratio is <strong>0.439</strong>.</p>"
+      "explanation": "OR = odds in the treatment group / odds in the control group = (167 / 490) / (150 / 193), about 0.439.",
+      "detailedExplanation": "<p>Odds in treatment = 167/490 = 0.341. Odds in control = 150/193 = 0.777. The ratio is <strong>0.439</strong>.</p>"
     },
     {
       "id": "ps4-a6",
       "type": "multiple-choice",
       "tags": ["statistics", "risk-ratio"],
-      "question": "What is the formula for relative risk?",
-      "options": [
-        "p1 − p0",
-        "p1 / p0",
-        "(p1/d1) − (p0/d0)",
-        "None of the above"
-      ],
-      "correct": 1,
-      "explanation": "Relative risk is the risk in the exposed group divided by the risk in the unexposed group.",
-      "detailedExplanation": "<p>p1 − p0 is the risk difference. The relative risk compares the two risks multiplicatively.</p>"
+      "question": "Which R expression gives the relative risk when p1 and p0 are the risks in the exposed and unexposed groups?",
+      "options": ["p1 / p0", "p1 - p0", "(p1 / d1) - (p0 / d0)", "p1 * p0"],
+      "correct": 0,
+      "explanation": "Relative risk is the risk in the exposed group divided by the risk in the unexposed group, so p1 / p0.",
+      "detailedExplanation": "<p><code>p1 / p0</code> is the relative risk. <code>p1 - p0</code> is the risk difference, not the relative risk.</p>"
     },
     {
       "id": "ps4-a7",

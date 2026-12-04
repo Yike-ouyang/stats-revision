@@ -21,16 +21,16 @@
       "id": "ps7-a2",
       "type": "multiple-choice",
       "tags": ["statistics", "survival", "kaplan-meier"],
-      "question": "At time t, 120 individuals out of a risk set of 1805 experience the event. Which expression gives the Kaplan-Meier survival probability at time t?",
+      "question": "At time t, 120 individuals out of a risk set of 1805 experience the event. Which R code gives the Kaplan-Meier survival probability at time t?",
       "options": [
-        "1 − 120 / 1805",
+        "1 - 120 / 1805",
         "120 / 1805",
-        "1 − 1805 / 120",
-        "120 / (1805 − 120)"
+        "1 - 1805 / 120",
+        "120 / (1805 - 120)"
       ],
       "correct": 0,
-      "explanation": "The Kaplan-Meier survival factor at this time is 1 − (number of events / risk set) = 1 − 120/1805.",
-      "detailedExplanation": "<p>1 − 120/1805 = 1 − 0.0665 = <strong>0.9335</strong>, about 0.93.</p>"
+      "explanation": "The Kaplan-Meier survival factor at this time is 1 - (events / risk set) = 1 - 120 / 1805.",
+      "detailedExplanation": "<p><code>1 - 120 / 1805</code> = 1 - 0.0665 = <strong>0.9335</strong>, about 0.93.</p>"
     },
     {
       "id": "ps7-a3",

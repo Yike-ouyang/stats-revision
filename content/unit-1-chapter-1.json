@@ -51,41 +51,41 @@
       "id": "a4",
       "type": "multiple-choice",
       "tags": ["statistics", "normal-distribution", "z-score"],
-      "question": "Given that X follows a normal distribution with mean 5 and standard deviation 1.2, which expression gives P(X < 6)?",
+      "question": "Given that X follows a normal distribution with mean 5 and standard deviation 1.2, which R code gives P(X < 6)?",
       "options": [
-        "Φ((6 − 5) / 1.2)",
-        "1 − Φ((6 − 5) / 1.2)",
-        "Φ((5 − 6) / 1.2)",
-        "Φ(6) − Φ(5)"
+        "pnorm(6, mean = 5, sd = 1.2)",
+        "1 - pnorm(6, mean = 5, sd = 1.2)",
+        "pnorm(5, mean = 6, sd = 1.2)",
+        "pnorm(6) - pnorm(5)"
       ],
       "correct": 0,
-      "explanation": "Standardise with z = (6 − 5) / 1.2, then take the standard normal CDF: P(X < 6) = Φ((6 − 5) / 1.2).",
-      "detailedExplanation": "<p>For X ~ N(μ, σ²), P(X &lt; x) = Φ((x − μ) / σ). With μ = 5, σ = 1.2, and x = 6, this is Φ(0.833) &asymp; 0.80.</p>"
+      "explanation": "pnorm(q, mean, sd) returns P(X ≤ q), which equals P(X < 6) for a continuous normal variable.",
+      "detailedExplanation": "<p><code>pnorm(6, mean = 5, sd = 1.2)</code> evaluates Φ((6 − 5) / 1.2) = Φ(0.833) &asymp; 0.80.</p>"
     },
     {
       "id": "a5",
       "type": "multiple-choice",
       "tags": ["statistics", "normal-distribution", "z-score"],
-      "question": "In a population with mean height 165cm and standard deviation 5.5cm, which expression gives the proportion taller than 170cm? Assume a normal distribution.",
+      "question": "In a population with mean height 165cm and standard deviation 5.5cm, which R code gives the proportion taller than 170cm? Assume a normal distribution.",
       "options": [
-        "1 − Φ((170 − 165) / 5.5)",
-        "Φ((170 − 165) / 5.5)",
-        "1 − Φ((165 − 170) / 5.5)",
-        "Φ(170) − Φ(165)"
+        "1 - pnorm(170, mean = 165, sd = 5.5)",
+        "pnorm(170, mean = 165, sd = 5.5)",
+        "1 - pnorm(165, mean = 170, sd = 5.5)",
+        "pnorm(170) - pnorm(165)"
       ],
       "correct": 0,
-      "explanation": "P(X > 170) = 1 − P(X ≤ 170) = 1 − Φ((170 − 165) / 5.5).",
-      "detailedExplanation": "<p>The upper-tail probability is <strong>1 − Φ((170 − 165) / 5.5) = 1 − Φ(0.909) &asymp; 0.18</strong>, or about 18%.</p>"
+      "explanation": "The upper tail is one minus the cumulative probability at 170: 1 - pnorm(170, mean = 165, sd = 5.5).",
+      "detailedExplanation": "<p><code>1 - pnorm(170, mean = 165, sd = 5.5)</code> gives about 0.18, or 18%.</p>"
     },
     {
       "id": "a6",
       "type": "multiple-choice",
       "tags": ["statistics", "normal-distribution", "quantiles"],
-      "question": "Which expression gives the Z-score of the 95th quantile of the standard normal distribution?",
-      "options": ["Φ⁻¹(0.95)", "Φ⁻¹(0.975)", "Φ⁻¹(0.90)", "Φ⁻¹(0.05)"],
+      "question": "Which R code gives the Z-score of the 95th quantile of the standard normal distribution?",
+      "options": ["qnorm(0.95)", "qnorm(0.975)", "qnorm(0.90)", "qnorm(0.05)"],
       "correct": 0,
-      "explanation": "The 95th quantile is the value z such that Φ(z) = 0.95, so z = Φ⁻¹(0.95).",
-      "detailedExplanation": "<p>Φ⁻¹(0.95) &asymp; 1.64. By comparison, Φ⁻¹(0.975) &asymp; 1.96 (used for two-sided 95% intervals) and Φ⁻¹(0.90) &asymp; 1.28.</p>"
+      "explanation": "qnorm() is the inverse CDF, so qnorm(0.95) returns the value z with Φ(z) = 0.95.",
+      "detailedExplanation": "<p><code>qnorm(0.95)</code> &asymp; 1.64. By comparison, <code>qnorm(0.975)</code> &asymp; 1.96 and <code>qnorm(0.90)</code> &asymp; 1.28.</p>"
     },
     {
       "id": "a7",

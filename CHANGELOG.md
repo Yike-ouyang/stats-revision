@@ -1,8 +1,8 @@
 # Changelog
 
-## Formula-Based Calculation Questions
+## Calculation Questions as R Code
 
-- Reworked calculation-heavy Part A questions so the answer options are **candidate formulas** instead of numeric results (Z-scores, predictions, odds ratios, chi-squared, Poisson probabilities, rate ratios, Kaplan-Meier survival).
+- Reworked calculation-heavy Part A questions so the answer options are **candidate R expressions** instead of numeric results or mathematical formulas (Z-scores, predictions, odds ratios, chi-squared, Poisson probabilities, rate ratios, Kaplan-Meier survival).
 - Replaced the Problem Set 8 censoring question that depended on a missing figure with a general conceptual question about which observations are censored.
 
 ## ISTDA Problem Sets 1–9 Content
