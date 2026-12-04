@@ -1,5 +1,10 @@
 # Changelog
 
+## Formula-Based Calculation Questions
+
+- Reworked calculation-heavy Part A questions so the answer options are **candidate formulas** instead of numeric results (Z-scores, predictions, odds ratios, chi-squared, Poisson probabilities, rate ratios, Kaplan-Meier survival).
+- Replaced the Problem Set 8 censoring question that depended on a missing figure with a general conceptual question about which observations are censored.
+
 ## ISTDA Problem Sets 1–9 Content
 
 - Added Part A question sets for **Problem Sets 2–9** (166 new questions total), converting all Part A items into multiple-choice or multi-select questions.

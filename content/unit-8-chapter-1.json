@@ -108,16 +108,16 @@
       "id": "ps8-a8",
       "type": "multiple-choice",
       "tags": ["statistics", "survival", "censoring"],
-      "question": "In the censoring experiment figure, how many people are censored?",
+      "question": "Which observations contribute to the censored count in a survival dataset?",
       "options": [
-        "10",
-        "3",
-        "Unknown, because censored people are excluded",
-        "6"
+        "Only participants who experience the event during follow-up.",
+        "Participants who leave the study before the event and participants who are still event-free at the end of follow-up.",
+        "Only participants lost to follow-up.",
+        "Participants with missing baseline covariates."
       ],
-      "correct": 3,
-      "explanation": "Six participants exited the study without the failure event, including three who left early and three who were alive at study closure.",
-      "detailedExplanation": "<p>Censoring includes both early exit without the event and reaching study closure without the event.</p>"
+      "correct": 1,
+      "explanation": "Censoring includes both early exit without the event and reaching study closure without the event.",
+      "detailedExplanation": "<p>Right-censored observations are known to be event-free up to the end of their follow-up, but their event time is not observed. Censored participants remain in the analysis through their follow-up time.</p>"
     },
     {
       "id": "ps8-a9",

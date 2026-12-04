@@ -51,31 +51,41 @@
       "id": "a4",
       "type": "multiple-choice",
       "tags": ["statistics", "normal-distribution", "z-score"],
-      "question": "Given that X is a normally distributed variable with a mean of 5 and a standard deviation of 1.2, what is the probability that X is less than 6?",
-      "options": ["0.80", "0.65", "0.90", "0.77"],
+      "question": "Given that X follows a normal distribution with mean 5 and standard deviation 1.2, which expression gives P(X < 6)?",
+      "options": [
+        "Φ((6 − 5) / 1.2)",
+        "1 − Φ((6 − 5) / 1.2)",
+        "Φ((5 − 6) / 1.2)",
+        "Φ(6) − Φ(5)"
+      ],
       "correct": 0,
-      "explanation": "Standardising gives z = (6 - 5) / 1.2 = 0.83, and the standard normal CDF at 0.83 is about 0.80.",
-      "detailedExplanation": "<p>Step 1: compute the Z-score.</p><p><strong>z = (6 - 5) / 1.2 = 0.8333</strong></p><p>Step 2: look up the cumulative probability.</p><p><strong>P(Z &lt; 0.83) &asymp; 0.7977</strong>, which is approximately <strong>0.80</strong>.</p>"
+      "explanation": "Standardise with z = (6 − 5) / 1.2, then take the standard normal CDF: P(X < 6) = Φ((6 − 5) / 1.2).",
+      "detailedExplanation": "<p>For X ~ N(μ, σ²), P(X &lt; x) = Φ((x − μ) / σ). With μ = 5, σ = 1.2, and x = 6, this is Φ(0.833) &asymp; 0.80.</p>"
     },
     {
       "id": "a5",
       "type": "multiple-choice",
       "tags": ["statistics", "normal-distribution", "z-score"],
-      "question": "What percentage of females are taller than 170cm in a population with a mean of 165cm and standard deviation of 5.5cm?",
-      "options": ["18%", "12%", "24%", "None of the above."],
+      "question": "In a population with mean height 165cm and standard deviation 5.5cm, which expression gives the proportion taller than 170cm? Assume a normal distribution.",
+      "options": [
+        "1 − Φ((170 − 165) / 5.5)",
+        "Φ((170 − 165) / 5.5)",
+        "1 − Φ((165 − 170) / 5.5)",
+        "Φ(170) − Φ(165)"
+      ],
       "correct": 0,
-      "explanation": "Standardising gives z = (170 - 165) / 5.5 = 0.91. The upper tail probability is about 0.18, or 18%.",
-      "detailedExplanation": "<p>Step 1: compute the Z-score.</p><p><strong>z = (170 - 165) / 5.5 = 0.9091</strong></p><p>Step 2: the probability of being taller than 170cm is the upper tail.</p><p><strong>P(Z &gt; 0.91) = 1 - P(Z &lt; 0.91) = 1 - 0.8183 &asymp; 0.1817</strong>, about <strong>18%</strong>.</p>"
+      "explanation": "P(X > 170) = 1 − P(X ≤ 170) = 1 − Φ((170 − 165) / 5.5).",
+      "detailedExplanation": "<p>The upper-tail probability is <strong>1 − Φ((170 − 165) / 5.5) = 1 − Φ(0.909) &asymp; 0.18</strong>, or about 18%.</p>"
     },
     {
       "id": "a6",
       "type": "multiple-choice",
       "tags": ["statistics", "normal-distribution", "quantiles"],
-      "question": "What is the Z-score of the 95th quantile of the standard normal distribution?",
-      "options": ["1.64", "1.96", "1.28", "0.83"],
+      "question": "Which expression gives the Z-score of the 95th quantile of the standard normal distribution?",
+      "options": ["Φ⁻¹(0.95)", "Φ⁻¹(0.975)", "Φ⁻¹(0.90)", "Φ⁻¹(0.05)"],
       "correct": 0,
-      "explanation": "The 95th percentile of the standard normal distribution corresponds to a Z-score of approximately 1.64.",
-      "detailedExplanation": "<p>Do not confuse the quantiles:</p><ul><li>The <strong>95th quantile</strong> is <strong>1.64</strong> (5% of values lie above it).</li><li>The <strong>97.5th quantile</strong> is <strong>1.96</strong> (2.5% lie above it), which is why 1.96 is used for a 95% two-sided interval.</li><li>The <strong>90th quantile</strong> is <strong>1.28</strong>.</li></ul>"
+      "explanation": "The 95th quantile is the value z such that Φ(z) = 0.95, so z = Φ⁻¹(0.95).",
+      "detailedExplanation": "<p>Φ⁻¹(0.95) &asymp; 1.64. By comparison, Φ⁻¹(0.975) &asymp; 1.96 (used for two-sided 95% intervals) and Φ⁻¹(0.90) &asymp; 1.28.</p>"
     },
     {
       "id": "a7",

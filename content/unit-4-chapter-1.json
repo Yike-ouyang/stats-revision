@@ -67,10 +67,15 @@
       "id": "ps4-a5",
       "type": "multiple-choice",
       "tags": ["statistics", "odds-ratio"],
-      "question": "In the trial table, treatment has 167 adverse events and 490 without, while control has 150 adverse events and 193 without. What is the odds ratio of adverse events in the treatment group versus the control group?",
-      "options": ["3.057", "0.327", "0.439", "0.183"],
-      "correct": 2,
-      "explanation": "OR = (167/490) / (150/193) = 0.341 / 0.777, which is about 0.439.",
+      "question": "In the trial table, treatment has 167 adverse events and 490 without, while control has 150 adverse events and 193 without. Which expression gives the odds ratio of adverse events in the treatment group versus the control group?",
+      "options": [
+        "(167 / 490) / (150 / 193)",
+        "(167 / 657) / (150 / 343)",
+        "(167 × 490) / (150 × 193)",
+        "(167 / 150) / (490 / 193)"
+      ],
+      "correct": 0,
+      "explanation": "OR = odds in the treatment group / odds in the control group = (167/490) / (150/193), which is about 0.439.",
       "detailedExplanation": "<p>Odds of an adverse event in the treatment group = 167/490 = 0.341. Odds in the control group = 150/193 = 0.777. The ratio is <strong>0.439</strong>.</p>"
     },
     {

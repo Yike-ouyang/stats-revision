@@ -82,10 +82,15 @@
       "id": "ps2-a5",
       "type": "multiple-choice",
       "tags": ["statistics", "linear-regression", "prediction"],
-      "question": "Plasma volume (litres) is modelled as 0.0857 + 0.0436 × weight (kg). What plasma volume would you expect for a man weighing 85kg?",
-      "options": ["3.79 litres", "2.70 litres", "3.71 litres", "3.00 litres"],
+      "question": "Plasma volume (litres) is modelled as 0.0857 + 0.0436 × weight (kg). Which expression gives the predicted plasma volume for a man weighing 85kg?",
+      "options": [
+        "0.0857 + 0.0436 × 85",
+        "0.0857 × 85 + 0.0436",
+        "0.0857 + 0.0436 / 85",
+        "(0.0857 + 0.0436) × 85"
+      ],
       "correct": 0,
-      "explanation": "Substituting weight = 85 gives 0.0857 + 0.0436 × 85 = 3.7917, about 3.79 litres.",
+      "explanation": "Substitute weight = 85 into the fitted equation: 0.0857 + 0.0436 × 85.",
       "detailedExplanation": "<p>0.0857 + (0.0436 × 85) = 0.0857 + 3.706 = <strong>3.7917 litres</strong>.</p>"
     },
     {
@@ -102,11 +107,11 @@
       "id": "ps2-a7",
       "type": "multiple-choice",
       "tags": ["statistics", "linear-regression", "degrees-of-freedom"],
-      "question": "A simple linear regression is fit to a dataset of 10 samples. How many degrees of freedom are there for the residuals?",
-      "options": ["10", "9", "8", "7"],
-      "correct": 2,
-      "explanation": "A simple linear regression estimates an intercept and one slope, so residual degrees of freedom are n − 2 = 10 − 2 = 8.",
-      "detailedExplanation": "<p>Residual degrees of freedom = <strong>n − number of estimated parameters</strong>. With an intercept and a slope, that is 10 − 2 = <strong>8</strong>.</p>"
+      "question": "A simple linear regression is fitted to n observations. Which expression gives the residual degrees of freedom?",
+      "options": ["n − 1", "n − 2", "n", "n − 3"],
+      "correct": 1,
+      "explanation": "A simple linear regression estimates an intercept and one slope, so residual degrees of freedom are n − 2.",
+      "detailedExplanation": "<p>Residual degrees of freedom = <strong>n − number of estimated parameters</strong>. With an intercept and a slope, that is <strong>n − 2</strong>; for n = 10 it equals 8.</p>"
     },
     {
       "id": "ps2-a8",
