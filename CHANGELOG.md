@@ -1,5 +1,13 @@
 # Changelog
 
+## Learning Cycles
+
+- Added per-unit learning cycles stored inside each profile. Answered questions are removed from the current cycle, so they do not reappear until the next cycle.
+- At the end of a cycle, the default action starts a review cycle with only the missed questions (incorrect, skipped, or timed out). A perfect cycle offers a new full cycle.
+- Added **Reset cycle** on the results screen and next to each unit on the menu. Reset restores the full question set without clearing dashboard history or per-question tracking.
+- The menu now shows cycle progress for every unit (`Cycle · 12/22 done`, `Cycle done · 3 to review`, etc.) with a progress bar.
+- Cycle state is included in profile backups and is isolated per profile.
+
 ## Persistent Profiles & Progress Backup
 
 - Moved all progress into a single versioned localStorage document (`openquizzer-sessions.v1`): profiles, session history, per-problem tracking, problem metadata, and the in-progress session snapshot.

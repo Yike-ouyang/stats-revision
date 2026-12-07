@@ -6,7 +6,7 @@ export const CONFIG = {
   title: "ISTDA 2026 — Problem Sets 1–9",
   description:
     "A revision quiz covering sampling, regression, survival analysis, likelihood, and R code across all nine problem sets.",
-  // maxProblems: 10, // Optional: Limit "Practice All" sessions to this many problems
+  // maxProblems: 10, // Legacy option: cycle sessions always load the full set
   // timeLimit: 60, // Optional: Default seconds per question (0 or omit = disabled)
   // timeLimitOptions: [45, 60, 90], // Optional: Let learners choose a timer (Off is included)
   // Optional: weighted probability for question types (default: 1)

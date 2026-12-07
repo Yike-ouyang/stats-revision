@@ -218,7 +218,9 @@ Default weight is `1` for any type not listed. Setting a weight to `0` removes t
 
 ## Profiles & Progress
 
-Progress is stored locally in the browser under one versioned `localStorage` key (`openquizzer-sessions.v1`). Each profile keeps its own session history, per-question tracking, and unfinished session, so multiple learners can share a device without mixing results. Use the profile selector on the landing page to create, switch, rename, or delete profiles. The dashboard offers **Export Backup** and **Restore Backup** for the complete multi-profile state. No account or network connection is required.
+Progress is stored locally in the browser under one versioned `localStorage` key (`openquizzer-sessions.v1`). Each profile keeps its own session history, per-question tracking, learning cycles, and unfinished session, so multiple learners can share a device without mixing results. Use the profile selector on the landing page to create, switch, rename, or delete profiles. The dashboard offers **Export Backup** and **Restore Backup** for the complete multi-profile state. No account or network connection is required.
+
+Each unit is practised in cycles. While a cycle is in progress, questions already answered do not reappear. Completing a cycle offers a review cycle containing only the missed questions (including skipped and timed-out ones); **Reset cycle** starts over with the full set. The menu shows the current cycle progress for every unit, and `CONFIG.maxProblems` does not apply to cycle sessions.
 
 ## Customizing the Look
 

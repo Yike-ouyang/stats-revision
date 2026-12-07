@@ -2580,6 +2580,28 @@ describe("index.html UI wiring contracts", () => {
       "exportBackup",
       "restoreBackupFromText",
       "handleBackupFile",
+      // v3 — Learning cycles
+      "getCycles",
+      "getCycle",
+      "saveCycle",
+      "deleteCycle",
+      "createCycleState",
+      "startReviewCycle",
+      "startFreshCycle",
+      "reconcileCycleWithProblems",
+      "getCycleRemainingIds",
+      "applyAnswersToCycle",
+      "completeCyclePass",
+      "formatCycleProgress",
+      "prepareCyclePass",
+      "deriveSetKeyFromContext",
+      "syncActiveCycleFromQuiz",
+      "resetCycle",
+      "loadSetDefinition",
+      "startCycleSession",
+      "startUnitCycle",
+      "startCycleForSetKey",
+      "updateResultsCycleActions",
     ];
 
     for (const name of requiredFunctions) {
@@ -2794,6 +2816,14 @@ describe("index.html UI wiring contracts", () => {
         );
       });
     }
+
+    it("binds resetCycleBtn click", () => {
+      assert.ok(
+        script.includes('resetCycleBtn.addEventListener("click"') ||
+          script.includes("resetCycleBtn.addEventListener('click'"),
+        "missing resetCycleBtn click listener — cycle reset will not work",
+      );
+    });
   });
 
   // -----------------------------------------
@@ -2845,6 +2875,9 @@ describe("index.html UI wiring contracts", () => {
       "export-backup-btn",
       "restore-backup-btn",
       "restore-backup-input",
+      // v3 — Learning cycles
+      "cycle-result-label",
+      "reset-cycle-btn",
     ];
 
     for (const id of requiredIds) {
@@ -2886,6 +2919,135 @@ describe("index.html UI wiring contracts", () => {
           script.includes("applyActiveProfileToMemory()") &&
           script.includes("saveState()"),
         "switching profiles must load and save the selected profile",
+      );
+    });
+  });
+
+  // -----------------------------------------
+  // Learning cycle helpers
+  // -----------------------------------------
+
+  describe("learning cycle helpers", () => {
+    function getCycleHelpers() {
+      const start = script.indexOf("function createCycleState(");
+      const end = script.indexOf("function syncActiveCycleFromQuiz(");
+      assert.ok(start >= 0, "missing cycle helper functions");
+      assert.ok(end > start, "missing end of cycle helper functions");
+      const source = script.slice(start, end);
+      return new Function(
+        `${source}\nreturn { createCycleState, startReviewCycle, startFreshCycle, reconcileCycleWithProblems, getCycleRemainingIds, applyAnswersToCycle, completeCyclePass, formatCycleProgress, deriveSetKeyFromContext };`,
+      )();
+    }
+
+    it("creates a cycle with every problem and no answers", () => {
+      const helpers = getCycleHelpers();
+      const cycle = helpers.createCycleState(["a", "b", "c"]);
+
+      assert.deepEqual(cycle.cycleProblemIds, ["a", "b", "c"]);
+      assert.deepEqual(cycle.answeredProblemIds, []);
+      assert.deepEqual(cycle.missedProblemIds, []);
+      assert.equal(cycle.status, "in-progress");
+      assert.equal(cycle.isReview, false);
+    });
+
+    it("excludes answered questions from the remaining list", () => {
+      const helpers = getCycleHelpers();
+      const cycle = helpers.createCycleState(["a", "b", "c"]);
+      helpers.applyAnswersToCycle(cycle, [
+        { problemId: "a", correct: true },
+        { problemId: "b", correct: false },
+      ]);
+
+      assert.deepEqual(helpers.getCycleRemainingIds(cycle), ["c"]);
+    });
+
+    it("counts incorrect, skipped, and timed-out answers as missed", () => {
+      const helpers = getCycleHelpers();
+      const cycle = helpers.createCycleState(["a", "b", "c", "d"]);
+      helpers.applyAnswersToCycle(cycle, [
+        { problemId: "a", correct: true },
+        { problemId: "b", correct: false },
+        { problemId: "c", skipped: true, correct: false },
+        { problemId: "d", timedOut: true, correct: false },
+      ]);
+
+      assert.deepEqual(cycle.missedProblemIds.sort(), ["b", "c", "d"]);
+    });
+
+    it("starts a review cycle using only missed questions", () => {
+      const helpers = getCycleHelpers();
+      const cycle = helpers.createCycleState(["a", "b", "c"]);
+      helpers.applyAnswersToCycle(cycle, [
+        { problemId: "a", correct: true },
+        { problemId: "b", correct: false },
+        { problemId: "c", correct: true },
+      ]);
+      helpers.completeCyclePass(cycle);
+      const review = helpers.startReviewCycle(cycle);
+
+      assert.deepEqual(review.cycleProblemIds, ["b"]);
+      assert.deepEqual(review.answeredProblemIds, []);
+      assert.deepEqual(review.missedProblemIds, []);
+      assert.equal(review.isReview, true);
+      assert.equal(review.status, "in-progress");
+    });
+
+    it("starts a fresh full cycle after a perfect review", () => {
+      const helpers = getCycleHelpers();
+      const cycle = helpers.createCycleState(["a", "b"]);
+      helpers.applyAnswersToCycle(cycle, [
+        { problemId: "a", correct: true },
+        { problemId: "b", correct: true },
+      ]);
+      helpers.completeCyclePass(cycle);
+      const fresh = helpers.startFreshCycle(cycle);
+
+      assert.deepEqual(fresh.cycleProblemIds, ["a", "b"]);
+      assert.deepEqual(fresh.answeredProblemIds, []);
+      assert.equal(fresh.isReview, false);
+      assert.equal(fresh.status, "in-progress");
+    });
+
+    it("adds new questions to an in-progress full cycle", () => {
+      const helpers = getCycleHelpers();
+      const cycle = helpers.createCycleState(["a", "b"]);
+      helpers.applyAnswersToCycle(cycle, [{ problemId: "a", correct: true }]);
+      helpers.reconcileCycleWithProblems(cycle, ["a", "b", "c"]);
+
+      assert.deepEqual(cycle.allProblemIds, ["a", "b", "c"]);
+      assert.deepEqual(cycle.cycleProblemIds, ["a", "b", "c"]);
+    });
+
+    it("formats menu progress for each cycle state", () => {
+      const helpers = getCycleHelpers();
+      const cycle = helpers.createCycleState(["a", "b"]);
+      assert.equal(helpers.formatCycleProgress(null).text, "Not started");
+
+      helpers.applyAnswersToCycle(cycle, [{ problemId: "a", correct: true }]);
+      assert.equal(helpers.formatCycleProgress(cycle).text, "Cycle · 1/2 done");
+
+      helpers.applyAnswersToCycle(cycle, [{ problemId: "b", correct: false }]);
+      helpers.completeCyclePass(cycle);
+      assert.equal(
+        helpers.formatCycleProgress(cycle).text,
+        "Cycle done · 1 to review",
+      );
+
+      const perfect = helpers.createCycleState(["a"]);
+      helpers.applyAnswersToCycle(perfect, [{ problemId: "a", correct: true }]);
+      helpers.completeCyclePass(perfect);
+      assert.equal(
+        helpers.formatCycleProgress(perfect).text,
+        "Cycle complete · 100%",
+      );
+    });
+
+    it("derives a unit set key from legacy session context", () => {
+      const helpers = getCycleHelpers();
+      assert.equal(helpers.deriveSetKeyFromContext({ unitId: 3 }), "unit-3");
+      assert.equal(
+        helpers.deriveSetKeyFromContext({ setKey: "unit-4" }),
+        "unit-4",
       );
     });
   });

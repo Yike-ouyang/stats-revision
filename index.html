@@ -122,11 +122,78 @@
         margin-bottom: 1rem;
       }
 
+      .unit-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        margin-bottom: 0.5rem;
+      }
+
       .unit-title {
         font-size: 0.875rem;
         font-weight: 600;
-        margin-bottom: 0.5rem;
         color: var(--text-muted);
+      }
+
+      .unit-cycle-meta {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+      }
+
+      .cycle-progress {
+        font-size: 0.72rem;
+        white-space: nowrap;
+      }
+
+      .cycle-progress-muted {
+        color: var(--text-muted);
+      }
+
+      .cycle-progress-accent {
+        color: var(--accent);
+      }
+
+      .cycle-progress-warning {
+        color: var(--error);
+      }
+
+      .cycle-progress-success {
+        color: var(--success);
+      }
+
+      .cycle-reset-btn {
+        padding: 0.15rem 0.4rem;
+        background: transparent;
+        border: 1px solid var(--border);
+        border-radius: 4px;
+        color: var(--text-muted);
+        font-family: inherit;
+        font-size: 0.68rem;
+        cursor: pointer;
+      }
+
+      .cycle-reset-btn:hover {
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+
+      .cycle-progress-bar {
+        height: 4px;
+        margin-bottom: 0.5rem;
+        background: var(--border);
+        border-radius: 999px;
+        overflow: hidden;
+      }
+
+      .cycle-progress-fill {
+        height: 100%;
+        background: var(--accent);
+        border-radius: 999px;
+        transition: width 0.2s;
       }
 
       .chapter-list {
@@ -1274,6 +1341,7 @@
         ></div>
         <div id="skipped-label" class="score-label hidden-container"></div>
         <div id="timed-out-label" class="score-label hidden-container"></div>
+        <div id="cycle-result-label" class="score-label hidden-container"></div>
         <div id="results-breakdown" class="results-breakdown hidden-container">
           <div id="type-breakdown" class="breakdown-section"></div>
           <div id="tag-breakdown" class="breakdown-section"></div>
@@ -1295,6 +1363,12 @@
         </div>
         <div class="nav-row results-nav">
           <button class="nav-btn secondary" id="retry-btn">Try Again</button>
+          <button
+            class="nav-btn secondary hidden-container"
+            id="reset-cycle-btn"
+          >
+            Reset cycle
+          </button>
           <button class="nav-btn secondary hidden" id="results-dashboard-btn">
             View Dashboard
           </button>
@@ -1441,6 +1515,8 @@
         "results-export-status",
       );
       const resultsSummary = document.getElementById("results-summary");
+      const cycleResultLabel = document.getElementById("cycle-result-label");
+      const resetCycleBtn = document.getElementById("reset-cycle-btn");
 
       // Results breakdown elements
       const skippedLabel = document.getElementById("skipped-label");
@@ -1671,24 +1747,84 @@
       // Landing page rendering
       // =============================================
 
+      function collectProblemMetadata(problems) {
+        for (const problem of problems) {
+          allProblemsById[problem.id] = {
+            id: problem.id,
+            question: problem.question || problem.stages?.[0]?.question || "",
+            tags: problem.tags || [],
+            type: problem.type || "multiple-choice",
+          };
+        }
+        saveProblemMetadata();
+      }
+
       function renderUnitList() {
         const container = document.getElementById("unit-list");
+        container.innerHTML = "";
         const ul = document.createElement("ul");
         ul.className = "unit-list";
 
         UNITS.forEach((unit) => {
+          const setKey = `unit-${unit.id}`;
+          const cycle = getCycle(setKey);
+          const progress = formatCycleProgress(cycle);
+          const progressPercent = getCycleProgressPercent(cycle);
+
           const li = document.createElement("li");
           li.className = "unit-item";
+
+          const header = document.createElement("div");
+          header.className = "unit-header";
 
           const title = document.createElement("div");
           title.className = "unit-title";
           title.textContent = `Unit ${unit.id}: ${unit.title}`;
-          li.appendChild(title);
+          header.appendChild(title);
+
+          const meta = document.createElement("div");
+          meta.className = "unit-cycle-meta";
+
+          const progressLabel = document.createElement("span");
+          progressLabel.className = `cycle-progress cycle-progress-${progress.tone}`;
+          progressLabel.textContent = progress.text;
+          meta.appendChild(progressLabel);
+
+          if (cycle) {
+            const resetBtn = document.createElement("button");
+            resetBtn.className = "cycle-reset-btn";
+            resetBtn.type = "button";
+            resetBtn.textContent = "Reset";
+            resetBtn.setAttribute(
+              "aria-label",
+              `Reset cycle for Unit ${unit.id}`,
+            );
+            resetBtn.addEventListener("click", () =>
+              resetCycleForUnit(unit.id),
+            );
+            meta.appendChild(resetBtn);
+          }
+
+          header.appendChild(meta);
+          li.appendChild(header);
+
+          if (cycle) {
+            const progressBar = document.createElement("div");
+            progressBar.className = "cycle-progress-bar";
+            progressBar.setAttribute("aria-hidden", "true");
+            const progressFill = document.createElement("div");
+            progressFill.className = "cycle-progress-fill";
+            progressFill.style.width = `${progressPercent}%`;
+            progressBar.appendChild(progressFill);
+            li.appendChild(progressBar);
+          }
 
           const chapterUl = document.createElement("ul");
           chapterUl.className = "chapter-list";
 
-          const readyChapters = unit.chapters.filter((c) => c.ready);
+          const readyChapters = unit.chapters.filter(
+            (chapter) => chapter.ready,
+          );
           if (readyChapters.length > 1) {
             const allLi = document.createElement("li");
             const allBtn = document.createElement("button");
@@ -1728,121 +1864,151 @@
       }
 
       // =============================================
-      // Content loading
+      // Content loading & cycle sessions
       // =============================================
 
-      async function loadUnit(unitId, buttonEl) {
-        if (buttonEl.disabled) return;
+      async function loadSetDefinition(unitId) {
+        const setKey = `unit-${unitId}`;
+        const cached = getCachedSetDefinition(setKey);
+        if (cached) return cached;
+
+        const unit = UNITS.find((candidate) => candidate.id === unitId);
+        if (!unit) throw new Error(`Unknown unit ${unitId}`);
+
+        const readyChapters = unit.chapters.filter((chapter) => chapter.ready);
+        if (readyChapters.length === 0) {
+          throw new Error(`No ready chapters for unit ${unitId}`);
+        }
+
+        const chapters = await Promise.all(
+          readyChapters.map(async (chapter) => {
+            const response = await fetch(
+              `content/unit-${unit.id}-chapter-${chapter.num}.json`,
+            );
+            if (!response.ok) {
+              throw new Error(`Failed to load chapter ${chapter.num}`);
+            }
+            return response.json();
+          }),
+        );
+
+        const problems = chapters.flatMap((chapter) => chapter.problems);
+        const singleChapter = readyChapters.length === 1;
+        const definition = {
+          setKey,
+          unitId,
+          title: singleChapter
+            ? chapters[0].chapterTitle || readyChapters[0].title
+            : `All ${unit.title}`,
+          description: singleChapter
+            ? chapters[0].chapterDescription || ""
+            : `${problems.length} questions from ${readyChapters.length} chapters`,
+          context: {
+            setKey,
+            unitId,
+            unitTitle: unit.title,
+            practiceAll: !singleChapter,
+            chapterTitle: singleChapter ? chapters[0].chapterTitle || "" : "",
+            chapterNum: singleChapter ? readyChapters[0].num : null,
+          },
+          problems,
+          problemsById: new Map(
+            problems.map((problem) => [problem.id, problem]),
+          ),
+        };
+
+        collectProblemMetadata(problems);
+        cacheSetDefinition(setKey, definition);
+        return definition;
+      }
+
+      function startCycleSession(definition, cycle, remainingIds) {
+        const problems = remainingIds
+          .map((id) => definition.problemsById.get(id))
+          .filter(Boolean);
+
+        if (problems.length === 0) {
+          showError("No questions are available for this cycle.");
+          return;
+        }
+
+        activeSetKey = definition.setKey;
+        clearInProgressSnapshot();
+        quiz.loadProblems(
+          problems,
+          0,
+          { ...definition.context, setKey: definition.setKey },
+          problemTracking,
+        );
+        startPractice(
+          definition.title,
+          describeCyclePass(cycle, problems.length),
+        );
+      }
+
+      async function startUnitCycle(unitId, buttonEl) {
+        if (buttonEl && buttonEl.disabled) return;
 
         hideError();
-        const originalText = buttonEl.textContent;
-        buttonEl.dataset.originalText = originalText;
-        buttonEl.disabled = true;
-        buttonEl.classList.add("loading");
-        buttonEl.textContent = "Loading...";
-
-        const unit = UNITS.find((u) => u.id === unitId);
-        const readyChapters = unit.chapters.filter((c) => c.ready);
+        const originalText = buttonEl ? buttonEl.textContent : "";
+        if (buttonEl) {
+          buttonEl.dataset.originalText = originalText;
+          buttonEl.disabled = true;
+          buttonEl.classList.add("loading");
+          buttonEl.textContent = "Loading...";
+        }
 
         try {
-          const chapterPromises = readyChapters.map((c) =>
-            fetch(`content/unit-${unitId}-chapter-${c.num}.json`).then((r) => {
-              if (!r.ok) throw new Error(`Failed to load chapter ${c.num}`);
-              return r.json();
-            }),
+          const definition = await loadSetDefinition(unitId);
+          const { cycle, remainingIds } = prepareCyclePass(
+            definition.setKey,
+            definition.problems,
           );
-
-          const chapters = await Promise.all(chapterPromises);
-          const allProblems = chapters.flatMap((ch) => ch.problems);
-
-          // Collect problem metadata for weakest-areas dashboard
-          for (const p of allProblems) {
-            allProblemsById[p.id] = {
-              id: p.id,
-              question: p.question || p.stages?.[0]?.question || "",
-              tags: p.tags || [],
-              type: p.type || "multiple-choice",
-            };
-          }
-          saveProblemMetadata();
-
-          const chapterTitle = `All ${unit.title}`;
-          const chapterDescription = `${allProblems.length} problems from ${readyChapters.length} chapters`;
-
-          quiz.loadProblems(
-            allProblems,
-            CONFIG.maxProblems,
-            {
-              unitTitle: unit.title,
-              unitId: unit.id,
-              practiceAll: true,
-            },
-            problemTracking,
-          );
-          startPractice(chapterTitle, chapterDescription);
+          startCycleSession(definition, cycle, remainingIds);
         } catch (err) {
           console.error("Failed to load unit:", err);
+          if (buttonEl) {
+            buttonEl.textContent = originalText;
+            buttonEl.disabled = false;
+          } else {
+            backToMenu();
+          }
           showError("Failed to load unit. Please try again.");
-          buttonEl.textContent = originalText;
-          buttonEl.disabled = false;
         } finally {
-          buttonEl.classList.remove("loading");
+          if (buttonEl) buttonEl.classList.remove("loading");
         }
       }
 
+      async function loadUnit(unitId, buttonEl) {
+        return startUnitCycle(unitId, buttonEl);
+      }
+
       async function loadChapter(chapterId, buttonEl) {
-        if (buttonEl.disabled) return;
-
-        hideError();
-        const originalText = buttonEl.textContent;
-        buttonEl.dataset.originalText = originalText;
-        buttonEl.disabled = true;
-        buttonEl.classList.add("loading");
-        buttonEl.textContent = "Loading...";
-
-        try {
-          const response = await fetch(`content/${chapterId}.json`);
-          if (!response.ok) {
-            throw new Error(`Failed to load (${response.status})`);
-          }
-          const data = await response.json();
-
-          // Collect problem metadata for weakest-areas dashboard
-          for (const p of data.problems) {
-            allProblemsById[p.id] = {
-              id: p.id,
-              question: p.question || p.stages?.[0]?.question || "",
-              tags: p.tags || [],
-              type: p.type || "multiple-choice",
-            };
-          }
-          saveProblemMetadata();
-
-          // Extract unit/chapter IDs from the "unit-N-chapter-M" string
-          const match = chapterId.match(/unit-(\d+)-chapter-(\d+)/);
-          const unitId = match ? parseInt(match[1]) : null;
-          const unit = unitId ? UNITS.find((u) => u.id === unitId) : null;
-
-          quiz.loadProblems(
-            data.problems,
-            0,
-            {
-              chapterTitle: data.chapterTitle,
-              unitTitle: unit ? unit.title : "",
-              unitId: unitId,
-              chapterNum: match ? parseInt(match[2]) : null,
-            },
-            problemTracking,
-          );
-          startPractice(data.chapterTitle, data.chapterDescription);
-        } catch (err) {
-          console.error("Failed to load chapter:", err);
-          showError("Failed to load chapter. Please try again.");
-          buttonEl.textContent = originalText;
-          buttonEl.disabled = false;
-        } finally {
-          buttonEl.classList.remove("loading");
+        const match = chapterId.match(/unit-(\d+)-chapter-(\d+)/);
+        if (!match) {
+          showError("Invalid chapter identifier.");
+          return;
         }
+        return startUnitCycle(parseInt(match[1], 10), buttonEl);
+      }
+
+      async function startCycleForSetKey(setKey) {
+        const match = /^unit-(\d+)$/.exec(setKey || "");
+        if (!match) return;
+        await startUnitCycle(parseInt(match[1], 10), null);
+      }
+
+      function resetCycleForUnit(unitId) {
+        const setKey = `unit-${unitId}`;
+        if (!getCycle(setKey)) return;
+        if (
+          !confirm(
+            `Reset the learning cycle for Unit ${unitId}? All questions will appear again.`,
+          )
+        ) {
+          return;
+        }
+        resetCycle(setKey);
       }
 
       // =============================================
@@ -1863,6 +2029,7 @@
       function backToMenu() {
         clearTimer();
         clearInProgressSnapshot();
+        activeSetKey = null;
         practice.classList.remove("active");
         results.classList.remove("active");
         dashboardEl.classList.remove("active");
@@ -1872,14 +2039,7 @@
         resultsDashboardBtn.classList.add("hidden");
         importArea.classList.add("hidden-container");
 
-        document
-          .querySelectorAll(".chapter-btn[data-original-text]")
-          .forEach((btn) => {
-            btn.textContent = btn.dataset.originalText;
-            btn.disabled = false;
-            btn.classList.remove("loading");
-          });
-
+        renderUnitList();
         renderHistorySummary();
         window.scrollTo(0, 0);
       }
@@ -2232,6 +2392,32 @@
         results.classList.add("active");
       }
 
+      function updateResultsCycleActions() {
+        const cycle = activeSetKey ? getCycle(activeSetKey) : null;
+        if (!cycle) {
+          cycleResultLabel.classList.add("hidden-container");
+          resetCycleBtn.classList.add("hidden-container");
+          retryBtn.textContent = "Try Again";
+          return;
+        }
+
+        const progress = formatCycleProgress(cycle);
+        cycleResultLabel.textContent = progress.text;
+        cycleResultLabel.classList.remove("hidden-container");
+        resetCycleBtn.classList.remove("hidden-container");
+
+        if (cycle.status === "complete") {
+          const missed = cycle.missedProblemIds.length;
+          retryBtn.textContent =
+            missed > 0
+              ? `Practice ${missed} missed question${missed === 1 ? "" : "s"}`
+              : "Start new cycle";
+        } else {
+          const remaining = getCycleRemainingIds(cycle).length;
+          retryBtn.textContent = `Resume cycle (${remaining} left)`;
+        }
+      }
+
       function renderOrderingQuestion(problem, shuffledItems) {
         questionText.textContent = problem.question;
         orderingContainer.classList.remove("hidden-container");
@@ -2329,6 +2515,7 @@
           sessionHistory: [],
           problemTracking: {},
           problemMetadata: {},
+          cycles: {},
           inProgress: null,
         };
       }
@@ -2384,6 +2571,10 @@
             profile.problemMetadata &&
             typeof profile.problemMetadata === "object"
               ? profile.problemMetadata
+              : {},
+          cycles:
+            profile.cycles && typeof profile.cycles === "object"
+              ? profile.cycles
               : {},
           inProgress: profile.inProgress || null,
         };
@@ -2625,10 +2816,12 @@
 
       function switchProfile(profileId) {
         if (!appState.profiles[profileId]) return;
+        activeSetKey = null;
         appState.activeProfileId = profileId;
         applyActiveProfileToMemory();
         saveState();
         renderProfileSelect();
+        renderUnitList();
         renderHistorySummary();
         renderResumePrompt();
         profileStatus.textContent = `Switched to "${getActiveProfile().name}".`;
@@ -2669,11 +2862,13 @@
         }
 
         const profile = createEmptyProfile(name);
+        activeSetKey = null;
         appState.profiles[profile.id] = profile;
         appState.activeProfileId = profile.id;
         applyActiveProfileToMemory();
         saveState();
         renderProfileSelect();
+        renderUnitList();
         renderHistorySummary();
         renderResumePrompt();
         hideProfileForm();
@@ -2696,10 +2891,12 @@
         }
 
         delete appState.profiles[profile.id];
+        activeSetKey = null;
         appState.activeProfileId = Object.keys(appState.profiles)[0];
         applyActiveProfileToMemory();
         saveState();
         renderProfileSelect();
+        renderUnitList();
         renderHistorySummary();
         renderResumePrompt();
         profileStatus.textContent = `Deleted profile "${profile.name}".`;
@@ -2723,6 +2920,231 @@
         } else {
           resumePrompt.classList.add("hidden-container");
         }
+      }
+
+      // =============================================
+      // Learning cycles
+      // =============================================
+
+      const SET_CACHE = new Map();
+      let activeSetKey = null;
+
+      function getCycles() {
+        const profile = getActiveProfile();
+        if (!profile.cycles || typeof profile.cycles !== "object") {
+          profile.cycles = {};
+        }
+        return profile.cycles;
+      }
+
+      function getCycle(setKey) {
+        return getCycles()[setKey] || null;
+      }
+
+      function saveCycle(setKey, cycle) {
+        cycle.updatedAt = new Date().toISOString();
+        getCycles()[setKey] = cycle;
+        touchProfile(getActiveProfile());
+        saveState();
+      }
+
+      function deleteCycle(setKey) {
+        const cycles = getCycles();
+        if (!cycles[setKey]) return;
+        delete cycles[setKey];
+        touchProfile(getActiveProfile());
+        saveState();
+      }
+
+      function createCycleState(allProblemIds) {
+        const now = new Date().toISOString();
+        return {
+          allProblemIds: [...allProblemIds],
+          cycleProblemIds: [...allProblemIds],
+          answeredProblemIds: [],
+          missedProblemIds: [],
+          isReview: false,
+          status: "in-progress",
+          startedAt: now,
+          updatedAt: now,
+          completedAt: null,
+        };
+      }
+
+      function startReviewCycle(cycle) {
+        const now = new Date().toISOString();
+        return {
+          ...cycle,
+          cycleProblemIds: [...cycle.missedProblemIds],
+          answeredProblemIds: [],
+          missedProblemIds: [],
+          isReview: true,
+          status: "in-progress",
+          startedAt: now,
+          updatedAt: now,
+          completedAt: null,
+        };
+      }
+
+      function startFreshCycle(cycle) {
+        return createCycleState(cycle.allProblemIds);
+      }
+
+      function reconcileCycleWithProblems(cycle, allProblemIds) {
+        const allSet = new Set(allProblemIds);
+        const keepKnownIds = (ids) => ids.filter((id) => allSet.has(id));
+
+        cycle.allProblemIds = [...allProblemIds];
+        cycle.cycleProblemIds = keepKnownIds(cycle.cycleProblemIds || []);
+        cycle.answeredProblemIds = keepKnownIds(cycle.answeredProblemIds || []);
+        cycle.missedProblemIds = keepKnownIds(cycle.missedProblemIds || []);
+
+        // New questions join an in-progress full cycle. Review cycles stay
+        // scoped to the questions they were created from.
+        if (cycle.status === "in-progress" && !cycle.isReview) {
+          const present = new Set(cycle.cycleProblemIds);
+          for (const id of allProblemIds) {
+            if (!present.has(id) && !cycle.answeredProblemIds.includes(id)) {
+              cycle.cycleProblemIds.push(id);
+            }
+          }
+        }
+
+        if (cycle.cycleProblemIds.length === 0 && allProblemIds.length > 0) {
+          cycle.cycleProblemIds = [...allProblemIds];
+        }
+        return cycle;
+      }
+
+      function getCycleRemainingIds(cycle) {
+        const answered = new Set(cycle.answeredProblemIds || []);
+        return (cycle.cycleProblemIds || []).filter((id) => !answered.has(id));
+      }
+
+      function applyAnswersToCycle(cycle, answers) {
+        const answered = new Set(cycle.answeredProblemIds || []);
+        const missed = new Set(cycle.missedProblemIds || []);
+        for (const answer of answers) {
+          if (!answer || !answer.problemId) continue;
+          answered.add(answer.problemId);
+          if (!answer.correct || answer.skipped || answer.timedOut) {
+            missed.add(answer.problemId);
+          }
+        }
+        cycle.answeredProblemIds = [...answered];
+        cycle.missedProblemIds = [...missed];
+        return cycle;
+      }
+
+      function completeCyclePass(cycle) {
+        cycle.status = "complete";
+        cycle.completedAt = new Date().toISOString();
+        return cycle;
+      }
+
+      function getCycleAnsweredCount(cycle) {
+        const cycleIds = new Set(cycle.cycleProblemIds || []);
+        return (cycle.answeredProblemIds || []).filter((id) => cycleIds.has(id))
+          .length;
+      }
+
+      function getCycleProgressPercent(cycle) {
+        if (!cycle) return 0;
+        if (cycle.status === "complete") return 100;
+        const total = (cycle.cycleProblemIds || []).length;
+        return total > 0
+          ? Math.round((getCycleAnsweredCount(cycle) / total) * 100)
+          : 0;
+      }
+
+      function formatCycleProgress(cycle) {
+        if (!cycle) return { text: "Not started", tone: "muted" };
+        if (cycle.status === "complete") {
+          const missed = (cycle.missedProblemIds || []).length;
+          const label = cycle.isReview ? "Review" : "Cycle";
+          return missed > 0
+            ? { text: `${label} done · ${missed} to review`, tone: "warning" }
+            : { text: "Cycle complete · 100%", tone: "success" };
+        }
+        const total = (cycle.cycleProblemIds || []).length;
+        const done = getCycleAnsweredCount(cycle);
+        const label = cycle.isReview ? "Review" : "Cycle";
+        return { text: `${label} · ${done}/${total} done`, tone: "accent" };
+      }
+
+      function prepareCyclePass(setKey, allProblems) {
+        const allProblemIds = allProblems.map((problem) => problem.id);
+        let cycle = getCycle(setKey);
+
+        if (!cycle) {
+          cycle = createCycleState(allProblemIds);
+        } else {
+          reconcileCycleWithProblems(cycle, allProblemIds);
+          if (cycle.status === "complete") {
+            cycle =
+              cycle.missedProblemIds.length > 0
+                ? startReviewCycle(cycle)
+                : startFreshCycle(cycle);
+          }
+        }
+
+        if (cycle.cycleProblemIds.length === 0) {
+          cycle = createCycleState(allProblemIds);
+        }
+
+        let remainingIds = getCycleRemainingIds(cycle);
+        if (cycle.status === "in-progress" && remainingIds.length === 0) {
+          completeCyclePass(cycle);
+          cycle =
+            cycle.missedProblemIds.length > 0
+              ? startReviewCycle(cycle)
+              : startFreshCycle(cycle);
+          remainingIds = getCycleRemainingIds(cycle);
+        }
+
+        saveCycle(setKey, cycle);
+        return { cycle, remainingIds };
+      }
+
+      function deriveSetKeyFromContext(context) {
+        if (!context) return null;
+        if (context.setKey) return context.setKey;
+        if (context.unitId != null) return `unit-${context.unitId}`;
+        return null;
+      }
+
+      function cacheSetDefinition(setKey, definition) {
+        SET_CACHE.set(setKey, definition);
+      }
+
+      function getCachedSetDefinition(setKey) {
+        return SET_CACHE.get(setKey) || null;
+      }
+
+      function describeCyclePass(cycle, problemCount) {
+        const label = cycle.isReview ? "Review" : "Cycle";
+        const noun = problemCount === 1 ? "question" : "questions";
+        return `${label} · ${problemCount} ${noun}`;
+      }
+
+      function syncActiveCycleFromQuiz() {
+        if (!activeSetKey) return;
+        const cycle = getCycle(activeSetKey);
+        if (!cycle) return;
+        applyAnswersToCycle(cycle, quiz.answers);
+        if (getCycleRemainingIds(cycle).length === 0) {
+          completeCyclePass(cycle);
+        }
+        saveCycle(activeSetKey, cycle);
+      }
+
+      function resetCycle(setKey) {
+        deleteCycle(setKey);
+        const snapshot = loadInProgressSnapshot();
+        if (snapshot && deriveSetKeyFromContext(snapshot.context) === setKey) {
+          clearInProgressSnapshot();
+        }
+        renderUnitList();
       }
 
       // =============================================
@@ -2773,10 +3195,12 @@
           return;
         }
 
+        activeSetKey = null;
         appState = normalized;
         applyActiveProfileToMemory();
         saveState();
         renderProfileSelect();
+        renderUnitList();
         renderHistorySummary();
         renderResumePrompt();
         dashboardExportStatus.textContent = `Backup restored (${Object.keys(appState.profiles).length} profile(s)).`;
@@ -3050,11 +3474,14 @@
         sessionHistory = [];
         problemTracking = {};
         allProblemsById = {};
+        getActiveProfile().cycles = {};
+        activeSetKey = null;
         clearLocalStorage();
         clearInProgressSnapshot();
         clearProblemTracking();
         clearProblemMetadata();
         hideDashboard();
+        renderUnitList();
       }
 
       // =============================================
@@ -3105,6 +3532,7 @@
 
       quiz.on("timeout", () => {
         clearTimer();
+        syncActiveCycleFromQuiz();
         // Engine immediately emits next questionShow (or complete) which resets the UI
       });
 
@@ -3281,17 +3709,34 @@
         },
       );
 
+      quiz.on("stateChange", ({ to }) => {
+        if (to === "answered") {
+          syncActiveCycleFromQuiz();
+        }
+      });
+
       quiz.on("complete", ({ total, sessionSummary }) => {
         clearTimer();
         clearInProgressSnapshot();
         skipBtn.classList.add("hidden");
         const summary = sessionSummary || quiz.getSessionSummary();
+
+        if (activeSetKey) {
+          syncActiveCycleFromQuiz();
+          const cycle = getCycle(activeSetKey);
+          if (cycle) {
+            completeCyclePass(cycle);
+            saveCycle(activeSetKey, cycle);
+          }
+        }
+
         showResultsView({
           summary,
           isPartial: false,
           answeredCount: total,
           totalProblems: total,
         });
+        updateResultsCycleActions();
 
         // Auto-save to localStorage
         sessionHistory.push(summary);
@@ -3309,6 +3754,7 @@
       });
 
       quiz.on("skip", () => {
+        syncActiveCycleFromQuiz();
         // Engine immediately emits next questionShow which resets the UI
       });
 
@@ -3457,9 +3903,27 @@
       });
 
       retryBtn.addEventListener("click", () => {
+        if (activeSetKey) {
+          startCycleForSetKey(activeSetKey);
+          return;
+        }
         results.classList.remove("active");
         practice.classList.add("active");
         quiz.retry();
+      });
+
+      resetCycleBtn.addEventListener("click", () => {
+        if (!activeSetKey) return;
+        if (
+          !confirm(
+            "Reset this cycle? Every question in the set will appear again.",
+          )
+        ) {
+          return;
+        }
+        const setKey = activeSetKey;
+        resetCycle(setKey);
+        startCycleForSetKey(setKey);
       });
 
       backBtn.addEventListener("click", backToMenu);
@@ -3472,12 +3936,16 @@
         const summary = quiz.getSessionSummary();
         const answeredCount = summary.score.total;
         const totalProblems = quiz.progress.total;
+        if (activeSetKey) {
+          syncActiveCycleFromQuiz();
+        }
         showResultsView({
           summary,
           isPartial: true,
           answeredCount,
           totalProblems,
         });
+        updateResultsCycleActions();
       });
 
       // Dashboard & history event bindings
@@ -3569,8 +4037,21 @@
         if (!snapshot) return;
         quiz.restoreSession(snapshot);
 
-        // Show practice view with saved context
+        // Restore the cycle that this snapshot belongs to.
         const ctx = snapshot.context || {};
+        activeSetKey = deriveSetKeyFromContext(ctx);
+        if (activeSetKey) {
+          let cycle = getCycle(activeSetKey);
+          if (!cycle) {
+            cycle = createCycleState(
+              snapshot.problems.map((problem) => problem.id),
+            );
+            saveCycle(activeSetKey, cycle);
+          }
+          syncActiveCycleFromQuiz();
+        }
+
+        // Show practice view with saved context
         const title = ctx.chapterTitle || ctx.unitTitle || "Resumed Session";
         const answered = snapshot.answers.length;
         const total = snapshot.problems.length;
