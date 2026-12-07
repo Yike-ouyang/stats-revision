@@ -1,5 +1,11 @@
 # Changelog
 
+## Answer Key Verification
+
+- Checked every Part A answer against the solution PDFs in `Homeworks/`, including all multi-select questions.
+- Corrected Problem Set 4: A7 is **None of the above** (exact test preferred for very small counts), and A9 is **None of the above** (a single contingency table does not itself control for additional variables).
+- Confirmed the multi-select answer sets for Problem Sets 8 and 9.
+
 ## Learning Cycles
 
 - Added per-unit learning cycles stored inside each profile. Answered questions are removed from the current cycle, so they do not reappear until the next cycle.

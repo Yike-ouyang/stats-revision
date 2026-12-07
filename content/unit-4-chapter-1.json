@@ -99,9 +99,9 @@
         "Odds ratio",
         "None of the above"
       ],
-      "correct": 2,
-      "explanation": "With very few events, the odds ratio is the usual effect measure and is estimated with exact methods such as Fisher's test.",
-      "detailedExplanation": "<p>Small expected counts make the chi-squared approximation unreliable. The odds ratio remains estimable and is closely related to the results of exact tests for 2x2 tables.</p>"
+      "correct": 3,
+      "explanation": "With very small expected counts, an exact test such as Fisher's exact test is preferred; none of the listed effect measures is automatically the most appropriate test.",
+      "detailedExplanation": "<p>Risk differences, risk ratios, and odds ratios are measures of effect, not tests. When only a few events are expected, the chi-squared approximation is unreliable and an exact method is used instead.</p>"
     },
     {
       "id": "ps4-a8",
@@ -125,14 +125,14 @@
       "question": "Which statement about contingency tables is correct?",
       "options": [
         "They are useful because they can clearly display a continuous outcome with a categorical exposure.",
-        "They can help establish whether there is an association between exposure and outcome across categories, including after controlling for additional variables through stratification.",
+        "They can help establish whether there is an association between exposure and outcome variables across categories after controlling for additional exposure variables.",
         "They typically display exposure groups in columns and outcome groups in rows.",
         "A chi-squared test can be used as long as the overall total in the table is 20 or greater.",
         "None of the above."
       ],
-      "correct": 1,
-      "explanation": "Contingency tables summarise categorical variables and can show association, including within strata of a third variable.",
-      "detailedExplanation": "<p>Contingency tables are for categorical variables, not continuous outcomes. There is no universal row and column convention. The chi-squared test depends on expected cell counts, not simply on the overall total.</p>"
+      "correct": 4,
+      "explanation": "A single contingency table summarises the association between categorical variables but does not by itself control for additional variables; that requires stratification or modelling.",
+      "detailedExplanation": "<p>Option a is false because contingency tables are for categorical variables. Option b overstates what one table can do. Option c is not a universal convention. Option d is false because chi-squared validity depends on expected cell counts, not just the overall total.</p>"
     },
     {
       "id": "ps4-r1",
